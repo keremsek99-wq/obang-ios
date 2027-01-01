@@ -16,7 +16,9 @@ struct ObangApp: App {
                 .environmentObject(speaker)
                 .tint(Palette.ink)
                 .preferredColorScheme(.light)
+                .onAppear { Telemetry.noteActive() }
                 .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { Telemetry.noteActive() }
                     if phase == .active && store.phase != .loading && store.phase != .purchasing {
                         Task { await store.refresh() }
                     }

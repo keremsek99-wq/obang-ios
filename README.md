@@ -10,9 +10,12 @@ Mascot: Obang, a very serious little stamp whose face is made of Hangul letters.
 - `ObangKit/` — Swift package with everything that is not UI, tested with `swift test --package-path ObangKit`:
   the 40 letters and their families (`Jamo`), syllable blocks (`Syllable`), stroke shapes and tracing (`Glyph`),
   the 7-day course, derivations and reading packs (`Course`), name spelling for the seal (`NameSpelling`),
-  spaced review and saved progress (`Progress`).
-- `Obang/` — the app: `Design/` (palette, type, tiles, seal, mascot), `Services/` (StoreKit 2, speech, reminders),
+  spaced review and saved progress (`Progress`), anonymous funnel counts and their queue (`Funnel`).
+- `Obang/` — the app: `Design/` (palette, type, tiles, seal, mascot), `Services/` (StoreKit 2, speech, reminders,
+  the funnel sender),
   `Features/` (name entry, seal, lesson steps, paywall, reminder time, map, settings).
+- `telemetry-worker/` — the Cloudflare Worker that adds up the anonymous counts (its README has the event list
+  and the deploy steps). Not deployed by CI.
 - `project.yml` — XcodeGen spec. The Xcode project is generated, not committed.
 
 ## Build
@@ -27,7 +30,9 @@ The scheme runs with `Obang/Obang.storekit`, so the purchase works in the simula
 
 ## CI
 
-- `CI` (every pull request and push to `main`): ObangKit tests and an unsigned Release build.
+- `CI` (every pull request and push to `main`): ObangKit tests, an unsigned Release build, the funnel worker's
+  tests and type check, and `scripts/check_funnel.py` (the app and the worker allow the same events; the privacy
+  manifest declares the counts).
 - `TestFlight` (push to `main`): signed archive and upload. Skips with a notice until the secrets below exist.
 - `Screenshots` (push to `feature/**`, or by hand): every screen on a simulator in English and Spanish, with the
   debug-only demo mode (`-demoScreen`, `Obang/App/Demo.swift`). Images land on the branch `shots/latest`.
@@ -43,7 +48,10 @@ The scheme runs with `Obang/Obang.storekit`, so the purchase works in the simula
    `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`, `APPLE_TEAM_ID`, `ASC_APP_ID`.
 4. GitHub Pages from `docs/` on `main`. Privacy URL `https://keremsek99-wq.github.io/obang-ios/privacy`,
    terms `…/terms`, support `…/`.
-5. App Privacy in App Store Connect: no data collected (this build sends nothing).
+5. Funnel counts: deploy `telemetry-worker/` (steps in its README) and put the ingest URL into
+   `ObangFunnelEndpoint` in `Obang/Info.plist`. While that key is empty the app sends nothing.
+6. App Privacy in App Store Connect, once a build with the endpoint is the one going to review: Data Not Linked
+   to You → Usage Data → Product Interaction → Analytics; no tracking. Until then: no data collected.
 
 ## Learning design
 
@@ -63,6 +71,6 @@ The scheme runs with `Obang/Obang.storekit`, so the purchase works in the simula
   Specific points: the 오방 association of the name, names spelled by sound, and the stroke counts of ㅈ, ㅊ and ㅉ
   (drawn in the printed form with a separate bar; school handwriting joins the bar and the left leg).
 - The seal uses the system's Korean serif when the phone has it, otherwise the heavy system face.
-- No anonymous funnel counts yet (Kvi and Pashmak have them). `playbooks/stage-gates.md` wants them before review.
+- Funnel counts are in the code but off until the worker is deployed and `ObangFunnelEndpoint` is filled in.
 - Interface languages: English and Spanish (from the device language).
 - Type sizes are fixed; Dynamic Type is not applied yet.

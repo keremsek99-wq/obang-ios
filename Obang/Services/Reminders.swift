@@ -6,6 +6,11 @@ import ObangKit
 enum Reminders {
     static let id = "obang.daily"
 
+    /// True until the learner has answered the system's notification question.
+    static func notDetermined() async -> Bool {
+        await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .notDetermined
+    }
+
     static func requestPermission() async -> Bool {
         let center = UNUserNotificationCenter.current()
         return (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false

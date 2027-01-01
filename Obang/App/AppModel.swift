@@ -14,7 +14,7 @@ enum PaywallContext: Equatable {
 }
 
 /// The learner's progress, saved as JSON in Application Support after every change, and the screen on show.
-/// Nothing leaves the phone.
+/// The name and the progress never leave the phone; only anonymous counts do (Services/Telemetry.swift).
 @MainActor
 final class AppModel: ObservableObject {
     enum Screen: Equatable {
@@ -86,6 +86,7 @@ final class AppModel: ObservableObject {
         var updated = progress
         updated.setName(typed, hangul: hangul, now: Date())
         progress = updated
+        Telemetry.record(.nameEntered)
         Haptic.stamp()
         go(.seal)
         return true
@@ -108,6 +109,7 @@ final class AppModel: ObservableObject {
             return
         }
         if Course.needsFull(day: day) && !hasFull {
+            Telemetry.record(.freeLimitReached)
             go(.paywall(.gate))
         } else {
             go(.lesson(day))
@@ -134,6 +136,7 @@ final class AppModel: ObservableObject {
         var updated = progress
         updated.finishLesson(day: day, now: Date())
         progress = updated
+        Telemetry.record(.lessonCompleted(day))
         Task { await Reminders.reschedule(progress) }
         if !hasFull && day == 1 {
             go(.paywall(.afterFirst))
@@ -144,16 +147,26 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func finishPractice() { go(.map) }
+    func finishPractice() {
+        Telemetry.record(.practiceDone)
+        go(.map)
+    }
 
     func finishPack(_ id: String) {
         progress.finishPack(id)
+        Telemetry.record(.packCompleted(id))
         go(.map)
     }
 
     // MARK: Paywall and reminder
 
-    /// Closing the paywall, with or without a purchase.
+    /// "Not now", the close button, or "Back to the map" on the offer.
+    func dismissPaywall(_ context: PaywallContext) {
+        Telemetry.record(.paywallClosed(Telemetry.source(context)))
+        afterPaywall(context)
+    }
+
+    /// Leaving the paywall, with or without a purchase.
     func afterPaywall(_ context: PaywallContext) {
         if !progress.reminderAsked && progress.completedLessons >= 1 {
             go(.reminder)
@@ -172,9 +185,17 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func setReminder(hour: Int?) async {
+    /// `asked` is where the question was put: the reminder screen after a lesson, or Settings.
+    func setReminder(hour: Int?, asked: String = FunnelNotif.lesson) async {
         var granted = false
-        if hour != nil { granted = await Reminders.requestPermission() }
+        if hour != nil {
+            let firstAsk = await Reminders.notDetermined()
+            granted = await Reminders.requestPermission()
+            // The system asks only once; later calls return the old answer and are not counted again.
+            if firstAsk { Telemetry.record(.notifAnswered(granted, asked)) }
+        } else if asked == FunnelNotif.lesson {
+            Telemetry.record(.reminderSkipped)
+        }
         var updated = progress
         updated.reminderAsked = true
         updated.reminderHour = granted ? hour : nil
