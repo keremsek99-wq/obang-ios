@@ -1,0 +1,55 @@
+name: Screenshots
+
+# Builds a debug simulator copy and screenshots every screen in English and Spanish
+# (scripts/screenshots.sh). Publishes the images on the branch shots/latest.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "feature/**"
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: |
+          set -euo pipefail
+          # Xcode 26.5 when the image has it, otherwise the newest Xcode 26 (macos-15 images carry 26.x).
+          app=/Applications/Xcode_26.5.app
+          if [ ! -d "$app" ]; then
+            app=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)
+          fi
+          if [ -z "$app" ] || [ ! -d "$app" ]; then
+            echo "No Xcode 26 on this runner."; ls -1 /Applications | grep -i xcode || true; exit 1
+          fi
+          sudo xcode-select -s "$app"
+          xcodebuild -version
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build for the simulator
+        run: |
+          set -euo pipefail
+          xcodebuild -project Obang.xcodeproj -scheme Obang -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "${RUNNER_TEMP}/dd" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
+      - name: Take screenshots
+        run: scripts/screenshots.sh "${RUNNER_TEMP}/dd/Build/Products/Debug-iphonesimulator/Obang.app" shots
+      - name: Publish on shots/latest
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan shots/latest
+          git rm -rq --cached .
+          git add -f shots
+          git commit -qm "Screenshots for ${GITHUB_SHA}"
+          git push --force origin shots/latest

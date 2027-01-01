@@ -1,0 +1,34 @@
+{
+  "identifier": "0BA9C0DE",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "4.99",
+      "familyShareable": true,
+      "internalID": "6752000001",
+      "localizations": [
+        {
+          "description": "All 40 letters, final consonants, writing and reading packs.",
+          "displayName": "Obang Full Path",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.keremsekerci.obang.full",
+      "referenceName": "Obang Full Path",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_applicationInternalID": "6752000000",
+    "_developerTeamID": "Y2QMC43SDB",
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}
