@@ -114,6 +114,8 @@ struct DeriveStepView: View {
 struct WriteStepView: View {
     let char: Character
     let onNext: () -> Void
+    /// Strokes already drawn when the step appears. Used by the screenshot mode.
+    var startAt = 0
 
     @State private var traced = false
 
@@ -136,6 +138,7 @@ struct WriteStepView: View {
                          order: Array(strokes.indices),
                          ink: PanelColors.text(family),
                          bed: PanelColors.bed(family),
+                         startAt: startAt,
                          onDone: { withAnimation { traced = true } })
                     .frame(maxWidth: 250)
                     .frame(maxWidth: .infinity)
@@ -169,6 +172,8 @@ struct BuildStepView: View {
 
     let word: Word
     let onNext: () -> Void
+    /// Letters already in their seats when the step appears. Used by the screenshot mode.
+    var startPlaced = 0
 
     @EnvironmentObject private var speaker: Speaker
     @State private var tray: [TrayTile] = []
@@ -275,7 +280,12 @@ struct BuildStepView: View {
             NextButton(enabled: done, action: onNext)
         }
         .onAppear {
-            if tray.isEmpty { tray = makeTray() }
+            guard tray.isEmpty else { return }
+            tray = makeTray()
+            for index in 0..<min(startPlaced, max(letters.count - 1, 0)) {
+                if let match = tray.firstIndex(where: { !$0.used && $0.char == letters[index] }) { tray[match].used = true }
+                placed = index + 1
+            }
         }
     }
 

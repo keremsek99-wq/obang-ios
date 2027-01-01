@@ -17,7 +17,7 @@ xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --ba
 xcrun simctl install "$UDID" "$APP"
 
 shoot() {
-  local lang="$1" screen="$2" days="$3" name="$4" ago="${5:-2}" who="${6:-Sofia}"
+  local lang="$1" screen="$2" days="$3" name="$4" ago="${5:-2}" who="${6:-Sofia}" extra="${7:-}"
   local locale=en_US
   case "$lang" in
     es) locale=es_MX ;;
@@ -25,7 +25,7 @@ shoot() {
   xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
   xcrun simctl launch "$UDID" "$BUNDLE" \
     -AppleLanguages "($lang)" -AppleLocale "$locale" \
-    -demoScreen "$screen" -demoDays "$days" -demoDaysAgo "$ago" -demoName "$who" >/dev/null
+    -demoScreen "$screen" -demoDays "$days" -demoDaysAgo "$ago" -demoName "$who" $extra >/dev/null
   sleep 4
   xcrun simctl io "$UDID" screenshot "$OUT/${name}.png" >/dev/null
   echo "$name"
@@ -51,4 +51,24 @@ for LANG in ${LANGS:-en es}; do
 done
 shoot en seal 0 "en-17-seal-long-name" 2 Alejandro
 shoot en seal 0 "en-18-seal-by-sound" 2 Kerem
+xcrun simctl shutdown "$UDID" || true
+
+# Raw captures for the store screenshots, on the 6.9" display (1320 x 2868), the size App Store Connect asks for.
+# AppStore/screenshots/generate.py turns them into the six store frames.
+MAX_TYPE=$(xcrun simctl list devicetypes | grep -E "iPhone 1[6-9] Pro Max \(" | head -1 | sed -E 's/.*\((com\.apple[^)]*)\).*/\1/')
+echo "store device type $MAX_TYPE"
+UDID=$(xcrun simctl create shots-max "$MAX_TYPE" "$RUNTIME")
+xcrun simctl boot "$UDID"
+xcrun simctl bootstatus "$UDID" -b
+xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+xcrun simctl install "$UDID" "$APP"
+mkdir -p "$OUT/store"
+for LANG in ${LANGS:-en es}; do
+  shoot "$LANG" seal 0 "store/${LANG}-seal"
+  shoot "$LANG" derive 0 "store/${LANG}-derive"
+  shoot "$LANG" buildmid 0 "store/${LANG}-build"
+  shoot "$LANG" map 2 "store/${LANG}-map" 2 Sofia "-demoLow 2"
+  shoot "$LANG" writemid 2 "store/${LANG}-write"
+  shoot "$LANG" paywall 1 "store/${LANG}-paywall" 0
+done
 xcrun simctl shutdown "$UDID" || true

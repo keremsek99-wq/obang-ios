@@ -36,7 +36,7 @@ different mascot, different purchase model.
 | Sign-in required | No |
 | Contact | Same as the other studio apps' App Store Connect records (not written in this public repo) |
 | Primary category | Education |
-| Secondary category | Reference |
+| Secondary category | Reference (Varsayım, as for Pashmak; Kerem decides) |
 | Age rating | 4+ (no restricted content, no web access, no user-generated content) |
 | Content rights | Does not contain third-party content |
 | Support URL | https://keremsek99-wq.github.io/obang-ios/ |

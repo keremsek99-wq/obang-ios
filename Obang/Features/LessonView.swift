@@ -216,6 +216,8 @@ struct TracePad: View {
     let order: [Int]
     var ink: Color = Palette.ink
     var bed: Color = Palette.faint
+    /// Strokes of `order` already drawn when the pad appears. Used by the screenshot mode.
+    var startAt = 0
     var onDone: () -> Void
 
     @State private var step = 0
@@ -259,6 +261,9 @@ struct TracePad: View {
                 .frame(minHeight: 44)
                 .opacity(finished ? 0 : 1)
                 .disabled(finished)
+        }
+        .onAppear {
+            if step == 0 && startAt > 0 { step = min(startAt, max(order.count - 1, 0)) }
         }
     }
 
