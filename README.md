@@ -52,8 +52,8 @@ The scheme runs with `Obang/Obang.storekit`, so the purchase works in the simula
 1. App ID `com.keremsekerci.obang`, then an app record named **Obang: Your Name in Korean**
    (subtitle **Learn Hangul: read & write**), primary category Education. The bundle ID and the App Store
    profile are created by `scripts/asc_signing.py` on the first TestFlight run.
-2. Non-consumable `com.keremsekerci.obang.full` ("Obang Full Path"). Working price (Varsayım, to be confirmed):
-   4.99 USD. Family Sharing: decide before it is turned on; it cannot be turned off again.
+2. Non-consumable `com.keremsekerci.obang.full` ("Obang Full Path"), 4.99 USD (approved by Kerem, 02.01.2027).
+   Family Sharing is off; once turned on it cannot be turned off again.
 3. Repository secrets for TestFlight: `IOS_DIST_P12_BASE64`, `IOS_DIST_P12_PASSWORD`, `ASC_KEY_ID`,
    `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`, `APPLE_TEAM_ID`, `ASC_APP_ID`.
 4. GitHub Pages from `docs/` on `main`. Privacy URL `https://keremsek99-wq.github.io/obang-ios/privacy`,
