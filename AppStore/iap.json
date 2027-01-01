@@ -2,7 +2,7 @@
   "productID": "com.keremsekerci.obang.full",
   "type": "NonConsumable",
   "appleID": "6855250705",
-  "familySharing": false,
+  "familySharing": true,
   "basePrice": "4.99 USD",
   "localizations": {
     "en-US": {

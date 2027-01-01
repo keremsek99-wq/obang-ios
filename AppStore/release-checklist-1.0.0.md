@@ -10,7 +10,7 @@ App record: Apple ID 6855250323, SKU `obang-ios`, bundle `com.keremsekerci.obang
 
 - [x] App record "Obang: Your Name in Korean". App is free, all storefronts.
 - [x] Non-consumable `com.keremsekerci.obang.full` (Apple ID 6855250705), 4.99 USD, 175 storefronts,
-      en-US name and description. Family Sharing off.
+      en-US name and description. Family Sharing on (Kerem, 02.01.2027; cannot be turned off again).
 - [x] TestFlight build 1.0.0 (101) valid.
 - [ ] In-app purchase: es-MX localization (`AppStore/iap.json`) (bot, with approval).
 - [ ] In-app purchase: review screenshot, the offer with the price on the button, taken on a device (Kerem).
@@ -21,7 +21,7 @@ App record: Apple ID 6855250323, SKU `obang-ios`, bundle `com.keremsekerci.obang
 - [ ] App Privacy (`AppStore/app-privacy.md`) — only after the funnel counts are in a build (see below).
 - [ ] In-app purchase attached to version 1.0, then Add for Review → Submit (Kerem's approval).
 
-## Blocking before submission (defaults of 02.01.2027)
+## Blocking before submission (Kerem's decisions of 02.01.2027)
 
 - [ ] Native Korean review: words and meanings, letter notes, names spelled by sound, the 오방 association of the
       name, and the stroke counts of ㅈ, ㅊ and ㅉ.

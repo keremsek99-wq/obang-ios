@@ -1,7 +1,6 @@
 # App Privacy answers (draft, not entered in App Store Connect)
 
-Default decision of 02.01.2027, until Kerem says otherwise: version 1.0 ships with anonymous funnel counts,
-the same kind Kvi and Pashmak send.
+Kerem's decision of 02.01.2027: version 1.0 ships with anonymous funnel counts, the same kind Kvi and Pashmak send.
 
 ## Answers for 1.0 with funnel counts
 
@@ -25,5 +24,3 @@ Before these answers are published the counts have to exist. That is a separate 
 3. `Obang/PrivacyInfo.xcprivacy`: Product Interaction, not linked, no tracking, purpose Analytics.
 4. `docs/privacy.md`: the "Anonymous usage counts" paragraph.
 5. A new TestFlight build.
-
-If Kerem decides against the counts for 1.0, the answer is "Data Not Collected" and nothing else changes.
