@@ -29,6 +29,8 @@ The scheme runs with `Obang/Obang.storekit`, so the purchase works in the simula
 
 - `CI` (every pull request and push to `main`): ObangKit tests and an unsigned Release build.
 - `TestFlight` (push to `main`): signed archive and upload. Skips with a notice until the secrets below exist.
+- `Screenshots` (push to `feature/**`, or by hand): every screen on a simulator in English and Spanish, with the
+  debug-only demo mode (`-demoScreen`, `Obang/App/Demo.swift`). Images land on the branch `shots/latest`.
 
 ## One-time setup
 

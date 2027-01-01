@@ -10,7 +10,7 @@ struct ObangApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            entry
                 .environmentObject(model)
                 .environmentObject(store)
                 .environmentObject(speaker)
@@ -22,6 +22,18 @@ struct ObangApp: App {
                     }
                 }
         }
+    }
+
+    @ViewBuilder private var entry: some View {
+        #if DEBUG
+        if let screen = Demo.screen, Demo.stepScreens.contains(screen) {
+            DemoStep(screen: screen)
+        } else {
+            RootView()
+        }
+        #else
+        RootView()
+        #endif
     }
 }
 

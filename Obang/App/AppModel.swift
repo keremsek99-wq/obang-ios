@@ -40,6 +40,13 @@ final class AppModel: ObservableObject {
     }()
 
     init() {
+        #if DEBUG
+        if Demo.screen != nil {
+            progress = Demo.progress()
+            screen = Demo.startScreen()
+            return
+        }
+        #endif
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         let file = dir.appendingPathComponent("progress.json")
         var saved = LearnerProgress()
@@ -58,6 +65,10 @@ final class AppModel: ObservableObject {
     }
 
     private func save() {
+        #if DEBUG
+        // Screenshot fixtures are not the learner's real progress.
+        guard Demo.screen == nil else { return }
+        #endif
         if let data = try? JSONEncoder().encode(progress) {
             try? data.write(to: url, options: .atomic)
         }
