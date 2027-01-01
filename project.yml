@@ -1,0 +1,62 @@
+name: Obang
+options:
+  bundleIdPrefix: com.keremsekerci
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    DEVELOPMENT_TEAM: Y2QMC43SDB
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "Apple Distribution"
+    SUPPORTS_MACCATALYST: NO
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+    SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+configFiles:
+  Debug: Config/Signing.xcconfig
+  Release: Config/Signing.xcconfig
+packages:
+  ObangKit:
+    path: ObangKit
+schemes:
+  Obang:
+    build:
+      targets:
+        Obang: all
+    run:
+      config: Debug
+      storeKitConfiguration: Obang/Obang.storekit
+    archive:
+      config: Release
+targets:
+  Obang:
+    type: application
+    platform: iOS
+    sources:
+      - path: Obang
+        excludes:
+          - Info.plist
+          - "Fonts/*.txt"
+          - Obang.storekit
+    dependencies:
+      - package: ObangKit
+        product: ObangKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.obang
+        PRODUCT_NAME: Obang
+        INFOPLIST_FILE: Obang/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        PROVISIONING_PROFILE_SPECIFIER: $(OBANG_PROFILE_APP)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1"

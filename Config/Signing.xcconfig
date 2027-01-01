@@ -1,0 +1,3 @@
+// Filled by the TestFlight workflow after it fetches the App Store profile.
+// Unsigned CI leaves it empty and builds with CODE_SIGNING_ALLOWED=NO.
+OBANG_PROFILE_APP =
