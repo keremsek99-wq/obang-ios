@@ -30,7 +30,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>ObangFunnelEndpoint</key>
-	<string></string>
+	<string>https://obang-funnel.ilmek-oyun.workers.dev/e</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>SpaceGrotesk.ttf</string>

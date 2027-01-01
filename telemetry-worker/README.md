@@ -3,8 +3,9 @@
 Anonymous aggregate counters for the Obang iPhone app. Same design as the Kvi and Pashmak workers, with its own D1
 database. The worker adds up reports. It does not store a person, a device, a name, or an IP address.
 
-This folder is not deployed by CI. Deploy it by hand (steps below). Until `ObangFunnelEndpoint` in
-`Obang/Info.plist` holds the deployed URL, the app sends nothing.
+This folder is not deployed by CI. It is deployed by hand (steps below); the worker has been live as
+`obang-funnel` since 02.01.2027. The app sends to the URL in `ObangFunnelEndpoint` in `Obang/Info.plist`;
+clearing that key turns sending off.
 
 ## What gets stored
 
@@ -94,18 +95,19 @@ through `app_open` by day.
 
 1. `cd telemetry-worker && npm ci`
 2. `npx wrangler login` (the Cloudflare account that runs `kartuli-funnel` and `pashmak-funnel`)
-3. `npx wrangler d1 create obang-funnel`, then put the printed id into `database_id` in `wrangler.toml`
-   (it replaces the all-zero placeholder; the id is not a secret) and commit that through a pull request.
+3. `database_id` in `wrangler.toml` is the deployed database `obang-funnel`
+   (`e4d81dbd-521f-4e72-aeaf-eda63a627182`). Create a new one with `npx wrangler d1 create obang-funnel` only
+   if it is gone.
 4. `npx wrangler d1 migrations apply obang-funnel --remote`
 5. `npx wrangler deploy`
 6. Choose a long random token and set it without writing it into the repo: `npx wrangler secret put SUMMARY_TOKEN`
-7. Put the deployed ingest URL (`https://obang-funnel.<account>.workers.dev/e`) into `ObangFunnelEndpoint` in
-   `Obang/Info.plist`. It must be `https`. Clear the key to turn sending off.
+7. `ObangFunnelEndpoint` in `Obang/Info.plist` is `https://obang-funnel.ilmek-oyun.workers.dev/e`. It must stay
+   `https`. Clear the key to turn sending off.
 8. Read the App Store funnel:
 
    ```bash
    curl -sS -H "Authorization: Bearer $SUMMARY_TOKEN" \
-     "https://obang-funnel.<account>.workers.dev/summary?env=appstore"
+     "https://obang-funnel.ilmek-oyun.workers.dev/summary?env=appstore"
    ```
 
 Deploy before an app version that sends new events reaches users: the app does not resend events the worker

@@ -48,10 +48,10 @@ The scheme runs with `Obang/Obang.storekit`, so the purchase works in the simula
    `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`, `APPLE_TEAM_ID`, `ASC_APP_ID`.
 4. GitHub Pages from `docs/` on `main`. Privacy URL `https://keremsek99-wq.github.io/obang-ios/privacy`,
    terms `…/terms`, support `…/`.
-5. Funnel counts: deploy `telemetry-worker/` (steps in its README) and put the ingest URL into
-   `ObangFunnelEndpoint` in `Obang/Info.plist`. While that key is empty the app sends nothing.
-6. App Privacy in App Store Connect, once a build with the endpoint is the one going to review: Data Not Linked
-   to You → Usage Data → Product Interaction → Analytics; no tracking. Until then: no data collected.
+5. Funnel counts: the worker in `telemetry-worker/` is deployed as `obang-funnel` and its ingest URL is in
+   `ObangFunnelEndpoint` in `Obang/Info.plist`. Clearing that key turns sending off.
+6. App Privacy in App Store Connect, before the first build that sends counts goes to review: Data Not Linked
+   to You → Usage Data → Product Interaction → Analytics; no tracking.
 
 ## Learning design
 
@@ -71,6 +71,7 @@ The scheme runs with `Obang/Obang.storekit`, so the purchase works in the simula
   Specific points: the 오방 association of the name, names spelled by sound, and the stroke counts of ㅈ, ㅊ and ㅉ
   (drawn in the printed form with a separate bar; school handwriting joins the bar and the left leg).
 - The seal uses the system's Korean serif when the phone has it, otherwise the heavy system face.
-- Funnel counts are in the code but off until the worker is deployed and `ObangFunnelEndpoint` is filled in.
+- Funnel counts have not been read back from a device build yet: check `/summary?env=testflight` after the first
+  TestFlight build that carries the endpoint.
 - Interface languages: English and Spanish (from the device language).
 - Type sizes are fixed; Dynamic Type is not applied yet.

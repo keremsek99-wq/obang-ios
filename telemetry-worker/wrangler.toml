@@ -11,10 +11,9 @@ enabled = true
 enabled = true
 
 # SUMMARY_TOKEN is a secret: `npx wrangler secret put SUMMARY_TOKEN`. Do not put it in this file.
-# Create the database first (`npx wrangler d1 create obang-funnel`, or in the Cloudflare dashboard), put its id
-# below, then apply migrations/0001_counts.sql. The id is not a secret.
+# The deployed database `obang-funnel`. The id is not a secret.
 [[d1_databases]]
 binding = "DB"
 database_name = "obang-funnel"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "e4d81dbd-521f-4e72-aeaf-eda63a627182"
 migrations_dir = "migrations"
