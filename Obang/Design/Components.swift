@@ -214,12 +214,12 @@ struct OneTimeStamp: View {
     var body: some View {
         VStack(spacing: 4) {
             Text(L.t("ONE-TIME", "PAGO ÚNICO"))
-                .font(Face.ui(18))
+                .font(Face.ui(L.isSpanish ? 15 : 18))
                 .tracking(1.8)
                 .lineLimit(1)
                 .fixedSize()
             Text(L.t("NO SUBSCRIPTION", "SIN SUSCRIPCIÓN"))
-                .font(Face.ui(10.5))
+                .font(Face.ui(L.isSpanish ? 9.5 : 10.5))
                 .tracking(1.4)
                 .lineLimit(1)
                 .fixedSize()

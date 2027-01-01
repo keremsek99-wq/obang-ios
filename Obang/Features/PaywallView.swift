@@ -95,6 +95,9 @@ struct PaywallView: View {
                 Text(L.t("Pay once.\nKeep it.", "Paga una vez.\nEs tuyo."))
                     .font(Face.ui(20))
                     .foregroundStyle(Palette.ink)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .layoutPriority(1)
                 Spacer()
                 OneTimeStamp()
             }
