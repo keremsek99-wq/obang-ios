@@ -149,6 +149,17 @@ enum PanelColors {
         default: return Palette.paper
         }
     }
+
+    /// The colour of a stroke not drawn yet: a solid step away from the panel, so crossings stay clean.
+    static func bed(_ family: Family) -> Color {
+        switch family {
+        case .g: return Color(hex: 0x4A69D8)
+        case .n: return Color(hex: 0xD5594A)
+        case .m: return Color(hex: 0xDDA304)
+        case .ng: return Color(hex: 0x3A372F)
+        case .s, .vowel: return Color(hex: 0xD3CDBE)
+        }
+    }
 }
 
 /// Obang and one line of his.

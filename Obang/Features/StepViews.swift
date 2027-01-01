@@ -28,11 +28,12 @@ struct MeetStepView: View {
                             .foregroundStyle(PanelColors.text(family).opacity(0.55))
                             .accessibilityHidden(true)
                     }
-                    Text(String(char))
-                        .font(Face.korean(150))
-                        .foregroundStyle(PanelColors.text(family))
-                        .minimumScaleFactor(0.5)
-                        .lineLimit(1)
+                    GlyphCanvas(strokes: Glyph.strokes(char),
+                                done: Set(Glyph.strokes(char).indices),
+                                active: nil,
+                                ink: PanelColors.text(family))
+                        .frame(width: 170, height: 170)
+                        .accessibilityLabel(String(char))
                 }
                 .frame(maxWidth: .infinity)
                 .frame(height: 230)
@@ -81,7 +82,7 @@ struct DeriveStepView: View {
                 TracePad(strokes: Glyph.strokes(derivation.to),
                          order: derivation.added,
                          ink: PanelColors.text(family),
-                         bed: PanelColors.text(family).opacity(0.28),
+                         bed: PanelColors.bed(family),
                          onDone: { withAnimation { traced = true } })
                     .frame(maxWidth: 250)
                     .frame(maxWidth: .infinity)
@@ -134,7 +135,7 @@ struct WriteStepView: View {
                 TracePad(strokes: strokes,
                          order: Array(strokes.indices),
                          ink: PanelColors.text(family),
-                         bed: PanelColors.text(family).opacity(0.28),
+                         bed: PanelColors.bed(family),
                          onDone: { withAnimation { traced = true } })
                     .frame(maxWidth: 250)
                     .frame(maxWidth: .infinity)
@@ -250,7 +251,7 @@ struct BuildStepView: View {
                 .font(Face.ui(12))
                 .tracking(1.4)
                 .foregroundStyle(Palette.gray)
-            HStack(spacing: 8) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 50, maximum: 50), spacing: 8)], spacing: 8) {
                 ForEach(tray) { tile in
                     Button {
                         _ = place(tile.char, preferring: tile.id)

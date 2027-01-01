@@ -67,7 +67,7 @@ struct JamoTile: View {
     private var background: Color {
         switch look {
         case .learned: return Palette.fill(family)
-        case .fading: return Palette.fill(family).opacity(family == .s || family == .vowel ? 1 : 0.38)
+        case .fading: return Palette.fill(family).opacity(family == .s || family == .vowel ? 1 : 0.45)
         case .waiting: return Palette.tint(family)
         case .plain: return Palette.white
         }
@@ -77,15 +77,17 @@ struct JamoTile: View {
         switch look {
         case .learned: return Palette.on(family)
         case .fading: return family == .s || family == .vowel ? Palette.ink : Palette.onTint(family)
-        case .waiting: return Palette.onTint(family)
+        case .waiting: return Palette.onTint(family).opacity(0.5)
         case .plain: return Palette.ink
         }
     }
 
     private var border: Color {
         switch look {
-        case .learned, .fading:
+        case .learned:
             return family == .s || family == .vowel ? Palette.ink : .clear
+        case .fading:
+            return family == .s || family == .vowel ? Palette.ink : Palette.fill(family)
         case .waiting:
             return family == .s || family == .vowel ? Palette.line : .clear
         case .plain:
@@ -95,7 +97,7 @@ struct JamoTile: View {
 
     private var dashed: Bool {
         switch look {
-        case .fading: return family == .s || family == .vowel
+        case .fading: return true
         case .waiting: return family == .s
         default: return false
         }
@@ -214,9 +216,13 @@ struct OneTimeStamp: View {
             Text(L.t("ONE-TIME", "PAGO ÚNICO"))
                 .font(Face.ui(18))
                 .tracking(1.8)
+                .lineLimit(1)
+                .fixedSize()
             Text(L.t("NO SUBSCRIPTION", "SIN SUSCRIPCIÓN"))
                 .font(Face.ui(10.5))
                 .tracking(1.4)
+                .lineLimit(1)
+                .fixedSize()
         }
         .foregroundStyle(Palette.red)
         .padding(.horizontal, 14)
@@ -273,24 +279,25 @@ struct GlyphCanvas: View {
                 return p
             }
 
-            for (index, stroke) in strokes.enumerated() {
+            // Strokes still to come lie underneath, finished ones on top, so crossings look inked.
+            for (index, stroke) in strokes.enumerated() where !done.contains(index) {
+                context.stroke(path(stroke), with: .color(bed), style: solid)
+            }
+            for (index, stroke) in strokes.enumerated() where done.contains(index) {
+                context.stroke(path(stroke), with: .color(ink), style: solid)
+            }
+            if let active, active < strokes.count, !done.contains(active) {
+                let stroke = strokes[active]
                 let shape = path(stroke)
-                if done.contains(index) {
-                    context.stroke(shape, with: .color(ink), style: solid)
-                } else if index == active {
-                    context.stroke(shape, with: .color(bed), style: solid)
-                    if activeProgress > 0 {
-                        context.stroke(shape.trimmedPath(from: 0, to: min(activeProgress, 1)), with: .color(ink), style: solid)
-                    }
-                    context.stroke(shape, with: .color(guide),
-                                   style: StrokeStyle(lineWidth: 2.2 * u, lineCap: .round, dash: [5 * u, 5 * u]))
-                    if let start = stroke.first, activeProgress == 0 {
-                        let r = 5.5 * u
-                        let dot = Path(ellipseIn: CGRect(x: start.x * u - r, y: start.y * u - r, width: 2 * r, height: 2 * r))
-                        context.fill(dot, with: .color(guide))
-                    }
-                } else {
-                    context.stroke(shape, with: .color(bed.opacity(0.55)), style: solid)
+                if activeProgress > 0 {
+                    context.stroke(shape.trimmedPath(from: 0, to: min(activeProgress, 1)), with: .color(ink), style: solid)
+                }
+                context.stroke(shape, with: .color(guide),
+                               style: StrokeStyle(lineWidth: 2.2 * u, lineCap: .round, dash: [5 * u, 5 * u]))
+                if let start = stroke.first, activeProgress == 0 {
+                    let r = 5.5 * u
+                    let dot = Path(ellipseIn: CGRect(x: start.x * u - r, y: start.y * u - r, width: 2 * r, height: 2 * r))
+                    context.fill(dot, with: .color(guide))
                 }
             }
         }

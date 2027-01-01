@@ -112,6 +112,7 @@ struct PaywallView: View {
             }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(!store.canBuy)
+            .opacity(store.canBuy || store.phase == .loading || store.phase == .purchasing ? 1 : 0.45)
             .padding(.top, 16)
 
             Text(status)
