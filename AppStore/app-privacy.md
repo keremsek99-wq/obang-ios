@@ -13,14 +13,18 @@ Kerem's decision of 02.01.2027: version 1.0 ships with anonymous funnel counts, 
 | Purpose | Analytics |
 | Anything else (contact info, identifiers, location, diagnostics, purchases) | Not collected |
 
-## Not true of the build yet
+## Where the counts stand (02.01.2027)
 
-Build 1.0.0 (101) sends nothing, and `docs/privacy.md` and `Obang/PrivacyInfo.xcprivacy` say so.
-Before these answers are published the counts have to exist. That is a separate pull request:
+- Build 1.0.0 (101) sends nothing. It is not the build for review.
+- Build 1.0.0 (201), made from `main` after the funnel pull request (#3) was merged, sends the counts: an event
+  name with the app version, the region and language from the phone's settings, App Store or TestFlight, and the
+  day. No identifier of any kind, and never the name typed for the seal.
+- The counter is the Cloudflare Worker `obang-funnel` (code and event list in `telemetry-worker/` on `main`).
+- `Obang/PrivacyInfo.xcprivacy` (Product Interaction, not linked, no tracking, purpose Analytics) and the
+  "Anonymous usage counts" paragraph of `docs/privacy.md` are on `main`.
 
-1. Funnel events in ObangKit and a sender in the app (the Pashmak pattern: event name, app version, region and
-   language from the phone's settings, store or TestFlight, the day; no identifier of any kind).
-2. A Cloudflare Worker and D1 database for Obang, deployed by Kerem's bot, and its endpoint in `Info.plist`.
-3. `Obang/PrivacyInfo.xcprivacy`: Product Interaction, not linked, no tracking, purpose Analytics.
-4. `docs/privacy.md`: the "Anonymous usage counts" paragraph.
-5. A new TestFlight build.
+## Still to do
+
+- Enter the answers above in App Store Connect before a build that sends counts goes to review. They have not
+  been entered.
+- Read a count back from a TestFlight install (`/summary?env=testflight`). Not done yet.
