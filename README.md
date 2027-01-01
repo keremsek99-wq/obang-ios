@@ -32,6 +32,21 @@ The scheme runs with `Obang/Obang.storekit`, so the purchase works in the simula
 - `Screenshots` (push to `feature/**`, or by hand): every screen on a simulator in English and Spanish, with the
   debug-only demo mode (`-demoScreen`, `Obang/App/Demo.swift`). Images land on the branch `shots/latest`.
 
+## Store assets
+
+- `AppStore/listing.json` — store text for en-US and es-MX. `AppStore/iap.json` — the in-app purchase's names and
+  descriptions. `python3 scripts/check_listing.py` checks both against App Store Connect's limits (also run by CI).
+- `AppStore/screenshots/<locale>/01.png … 06.png` — the six store screenshots, 1320 x 2868 (the 6.9-inch slot).
+  They are built by `AppStore/screenshots/generate.py` from raw simulator captures: the Screenshots workflow takes
+  them on the 6.9-inch simulator and publishes them under `shots/store/` on the branch `shots/latest`.
+
+  ```
+  git fetch origin shots/latest && git --work-tree=/tmp/raw checkout origin/shots/latest -- shots && git reset -q
+  python3 AppStore/screenshots/generate.py /tmp/raw/shots/store
+  ```
+- `AppStore/review-notes.md`, `AppStore/app-privacy.md`, `AppStore/release-checklist-1.0.0.md`,
+  `AppStore/testflight-what-to-test.md` — drafts. Nothing in them has been entered in App Store Connect.
+
 ## One-time setup
 
 1. App ID `com.keremsekerci.obang`, then an app record named **Obang: Your Name in Korean**

@@ -28,7 +28,7 @@
     [
       "Pay once.",
       "Keep it.",
-      "One purchase. No subscription. No account."
+      "One purchase. No subscription.\nNo account."
     ]
   ],
   "es-MX": [
@@ -60,7 +60,7 @@
     [
       "Paga una vez.",
       "Es tuyo.",
-      "Una compra. Sin suscripción. Sin cuenta."
+      "Una compra. Sin suscripción.\nSin cuenta."
     ]
   ]
 }
