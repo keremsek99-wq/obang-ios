@@ -35,7 +35,7 @@ struct PaywallView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top) {
                 Button {
-                    model.afterPaywall(context)
+                    model.dismissPaywall(context)
                 } label: {
                     Image(systemName: "xmark")
                         .font(.system(size: 18, weight: .bold))
@@ -103,6 +103,7 @@ struct PaywallView: View {
             }
 
             Button {
+                Telemetry.record(.buyTapped)
                 Task { await store.buy() }
             } label: {
                 if store.phase == .purchasing || store.phase == .loading {
@@ -133,7 +134,7 @@ struct PaywallView: View {
                 .buttonStyle(LinkButtonStyle())
                 .disabled(store.restoring)
                 Button(context == .gate ? L.t("Back to the map", "Volver al mapa") : L.t("Not now", "Ahora no")) {
-                    model.afterPaywall(context)
+                    model.dismissPaywall(context)
                 }
                 .buttonStyle(LinkButtonStyle())
             }
@@ -146,7 +147,11 @@ struct PaywallView: View {
         }
         .onAppear {
             store.beginOffer()
-            if store.hasFull { model.afterPurchase(context) }
+            if store.hasFull {
+                model.afterPurchase(context)
+            } else {
+                Telemetry.record(.paywallShown(Telemetry.source(context)))
+            }
         }
         .onChange(of: store.hasFull) { _, owned in
             if owned { model.afterPurchase(context) }

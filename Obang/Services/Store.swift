@@ -1,5 +1,6 @@
 import StoreKit
 import SwiftUI
+import ObangKit
 
 /// The one purchase, with StoreKit 2 and no server: a non-consumable that unlocks everything.
 /// The price shown is always the App Store's own.
@@ -82,23 +83,29 @@ final class Store: ObservableObject {
             switch try await product.purchase() {
             case .success(let result):
                 guard case .verified(let transaction) = result, transaction.productID == Store.fullID else {
+                    Telemetry.record(.purchaseFailed)
                     phase = .failed(L.t("The purchase could not be verified.", "No se pudo verificar la compra."))
                     return
                 }
                 await transaction.finish()
                 await refresh()
+                Telemetry.record(hasFull ? .purchaseSuccess : .purchaseFailed)
                 phase = hasFull ? .ready : .failed(L.t("The purchase could not be confirmed. Try Restore purchase.",
                                                        "No se pudo confirmar la compra. Prueba Restaurar compra."))
             case .pending:
+                // Ask to Buy: no outcome yet, so nothing is counted.
                 phase = hasFull ? .ready : .pending
             case .userCancelled:
+                Telemetry.record(.purchaseCancelled)
                 phase = .ready
             @unknown default:
                 phase = .ready
             }
         } catch StoreKitError.userCancelled {
+            Telemetry.record(.purchaseCancelled)
             phase = .ready
         } catch {
+            Telemetry.record(.purchaseFailed)
             phase = .failed(error.localizedDescription)
         }
     }
@@ -107,6 +114,8 @@ final class Store: ObservableObject {
         guard !restoring, phase != .purchasing else { return }
         restoring = true
         defer { restoring = false }
+        Telemetry.record(.restoreTapped)
+        let ownedBefore = hasFull
         var message: String?
         do {
             try await AppStore.sync()
@@ -116,6 +125,7 @@ final class Store: ObservableObject {
             message = error.localizedDescription
         }
         await refresh()
+        if hasFull && !ownedBefore { Telemetry.record(.restoreSuccess) }
         guard !hasFull, phase != .pending, phase != .loading else { return }
         phase = .failed(message ?? L.t("No earlier purchase was found.", "No se encontró ninguna compra anterior."))
     }

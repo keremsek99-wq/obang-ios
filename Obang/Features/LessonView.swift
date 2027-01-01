@@ -45,7 +45,7 @@ struct LessonView: View {
         }
         .onAppear {
             if steps.isEmpty { steps = makeSteps() }
-            if steps.isEmpty { finish() }
+            if steps.isEmpty { finish() } else { noteStep(index) }
         }
     }
 
@@ -76,9 +76,20 @@ struct LessonView: View {
         }
     }
 
+    /// Counts a step of a free day the first time it is reached. Letters that came back for review at the
+    /// start of the day are not part of the day's own steps and are not counted.
+    private func noteStep(_ at: Int) {
+        guard case .day(let day) = plan, FunnelStep.lessons.contains(day),
+              let own = Course.lesson(day: day)?.steps else { return }
+        let lead = steps.count - own.count
+        guard at >= lead, let key = FunnelStep.key(for: own, at: at - lead) else { return }
+        Telemetry.record(.lessonStep(day, key))
+    }
+
     private func advance() {
         if index + 1 < steps.count {
             withAnimation(.easeInOut(duration: 0.2)) { index += 1 }
+            noteStep(index)
         } else {
             finish()
         }

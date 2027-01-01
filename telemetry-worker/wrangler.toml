@@ -1,0 +1,19 @@
+#:schema node_modules/wrangler/config-schema.json
+name = "obang-funnel"
+main = "src/index.ts"
+compatibility_date = "2026-12-25"
+compatibility_flags = ["nodejs_compat"]
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+
+# SUMMARY_TOKEN is a secret: `npx wrangler secret put SUMMARY_TOKEN`. Do not put it in this file.
+# The deployed database `obang-funnel`. The id is not a secret.
+[[d1_databases]]
+binding = "DB"
+database_name = "obang-funnel"
+database_id = "e4d81dbd-521f-4e72-aeaf-eda63a627182"
+migrations_dir = "migrations"

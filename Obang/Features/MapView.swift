@@ -279,7 +279,7 @@ struct SettingsSheet: View {
                 Section(L.t("Daily question", "Pregunta diaria")) {
                     Picker(L.t("Reminder", "Recordatorio"), selection: Binding(
                         get: { model.progress.reminderHour ?? -1 },
-                        set: { picked in Task { await model.setReminder(hour: picked < 0 ? nil : picked) } }
+                        set: { picked in Task { await model.setReminder(hour: picked < 0 ? nil : picked, asked: FunnelNotif.settings) } }
                     )) {
                         Text(L.t("Off", "Desactivado")).tag(-1)
                         ForEach(hours, id: \.self) { hour in
@@ -304,6 +304,8 @@ struct SettingsSheet: View {
                 Section(L.t("About", "Acerca de")) {
                     Text(L.t("The voice is synthesized, not recorded.", "La voz es sintetizada, no grabada."))
                     Text(L.t("Your name and progress stay on this iPhone.", "Tu nombre y tu progreso se quedan en este iPhone."))
+                    Text(L.t("The app sends anonymous usage counts: no name and no identifier.",
+                             "La app envía recuentos de uso anónimos: sin nombre ni identificador."))
                     if let privacy = URL(string: "https://keremsek99-wq.github.io/obang-ios/privacy") {
                         Link(L.t("Privacy", "Privacidad"), destination: privacy)
                     }
