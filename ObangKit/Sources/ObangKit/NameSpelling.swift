@@ -7,21 +7,46 @@ public enum NameSpelling {
     public static let maxLetters = 14
     public static let maxBlocks = 6
 
-    /// `spanish` is true when the app is shown in Spanish. Some names are written the same in English and
-    /// Spanish but said differently (David, Julia, Hugo), and Korean spells a name by how it is said.
-    public static func hangul(for raw: String, spanish: Bool = false) -> String? {
+    /// The name in Hangul, as a reader of the given language would say it. The order is always the same:
+    /// the readings that belong to that language alone, then the checked lists, then (for a language that
+    /// uses it) the long list built from English pronunciations, then that language's sound rules.
+    public static func hangul(for raw: String, reading: NameReading) -> String? {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         // A name typed in Korean is used as it is.
         let typed = trimmed.filter { Syllable.isBlock($0) }
         if !typed.isEmpty { return String(typed.prefix(maxBlocks)) }
         let key = normalize(trimmed)
         guard !key.isEmpty else { return nil }
-        if spanish, let usual = knownSpanish[key] { return usual }
+        let steps = plan(for: reading)
+        if let own = steps.readings[key] { return own }
         if let usual = known[key] { return usual }
-        // The long list is built from how a name is said in English, so it is not for a reader of Spanish.
-        if !spanish, let sounded = knownBySound[key] { return sounded }
-        let spelled = spanish ? transliterateSpanish(key) : transliterate(key)
+        if steps.usesEnglishSoundList, let sounded = knownBySound[key] { return sounded }
+        let spelled = steps.rules(key)
         return spelled.isEmpty ? nil : spelled
+    }
+
+    /// `spanish` is true when the app is shown in Spanish. Some names are written the same in English and
+    /// Spanish but said differently (David, Julia, Hugo), and Korean spells a name by how it is said.
+    public static func hangul(for raw: String, spanish: Bool = false) -> String? {
+        hangul(for: raw, reading: spanish ? .spanish : .english)
+    }
+
+    /// What one way of reading needs. A new language is one more case in `plan(for:)`: its own readings
+    /// (a list in `NameLists`, or none), whether its readers are served by the long English list, and its
+    /// sound rules (its own when its spelling is regular, as Spanish is; otherwise the plain letter rules).
+    private struct ReadingPlan {
+        let readings: [String: String]
+        let usesEnglishSoundList: Bool
+        let rules: (String) -> String
+    }
+
+    private static func plan(for reading: NameReading) -> ReadingPlan {
+        switch reading {
+        case .english:
+            return ReadingPlan(readings: [:], usesEnglishSoundList: true, rules: { transliterate($0) })
+        case .spanish:
+            return ReadingPlan(readings: knownSpanish, usesEnglishSoundList: false, rules: { transliterateSpanish($0) })
+        }
     }
 
     /// First word only, lower case, accents removed, letters a to z. ñ becomes ny, which keeps its sound.

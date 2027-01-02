@@ -82,7 +82,7 @@ final class AppModel: ObservableObject {
 
     /// Returns false when the name has no letters the app can spell.
     func submitName(_ typed: String) -> Bool {
-        guard let hangul = NameSpelling.hangul(for: typed, spanish: L.isSpanish) else { return false }
+        guard let hangul = NameSpelling.hangul(for: typed, reading: L.lang.nameReading) else { return false }
         var updated = progress
         updated.setName(typed, hangul: hangul, now: Date())
         progress = updated

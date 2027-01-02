@@ -28,7 +28,7 @@ struct LessonView: View {
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
-                .accessibilityLabel(L.t("Close", "Cerrar"))
+                .accessibilityLabel(L.t("Close"))
                 Segments(total: steps.count, done: index)
             }
             .padding(.leading, 12)
@@ -261,10 +261,9 @@ struct TracePad: View {
             }
             .aspectRatio(1, contentMode: .fit)
             .accessibilityElement()
-            .accessibilityLabel(L.t("Tracing area. Stroke \(min(step + 1, order.count)) of \(order.count).",
-                                    "Zona de trazo. Trazo \(min(step + 1, order.count)) de \(order.count)."))
+            .accessibilityLabel(L.t("Tracing area. Stroke {0} of {1}.", min(step + 1, order.count), order.count))
 
-            Button(L.t("Show me", "Muéstrame")) { completeStroke() }
+            Button(L.t("Show me")) { completeStroke() }
                 .font(Face.ui(15))
                 .foregroundStyle(ink)
                 .frame(minHeight: 44)
@@ -297,7 +296,7 @@ struct TracePad: View {
 
 /// The bottom button of a step. It appears only once the step is done.
 struct NextButton: View {
-    var title: String = L.t("Next", "Siguiente")
+    var title: String = L.t("Next")
     let enabled: Bool
     let action: () -> Void
 

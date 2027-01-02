@@ -76,12 +76,12 @@ struct DemoStep: View {
                 DeriveStepView(derivation: derivation, onNext: {})
             }
         case "build":
-            BuildStepView(word: Word("커피", "coffee", "café"), onNext: {})
+            BuildStepView(word: Word("커피", "coffee"), onNext: {})
         case "buildfinal":
-            BuildStepView(word: Word("한글", "Hangul", "hangul"), onNext: {})
+            BuildStepView(word: Word("한글", "Hangul"), onNext: {})
         case "read":
-            ReadStepView(word: Word("피아노", "piano", "piano"),
-                         options: Course.romanOptions(for: Word("피아노", "piano", "piano"), pool: Course.words(through: 2)),
+            ReadStepView(word: Word("피아노", "piano"),
+                         options: Course.romanOptions(for: Word("피아노", "piano"), pool: Course.words(through: 2)),
                          onNext: {})
         case "write":
             WriteStepView(char: "ㅂ", onNext: {})

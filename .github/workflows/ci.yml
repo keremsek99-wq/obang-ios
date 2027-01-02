@@ -72,6 +72,9 @@ jobs:
       - name: The app and the worker allow the same events
         run: python3 scripts/check_funnel.py
 
+      - name: Every language has every text
+        run: python3 scripts/l10n.py
+
       - name: Validation, rate limit and token tests
         working-directory: telemetry-worker
         run: node --test test/funnel.test.ts

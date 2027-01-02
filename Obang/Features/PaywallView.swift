@@ -12,10 +12,10 @@ struct PaywallView: View {
 
     private var title: String {
         switch context {
-        case .afterFirst: return L.t("You just read Korean.", "Acabas de leer coreano.")
-        case .afterSecond: return L.t("Five shapes down.", "Cinco formas listas.")
-        case .gate: return L.t("Day \(model.progress.currentDay) is in the full path.", "El día \(model.progress.currentDay) está en la ruta completa.")
-        case .map: return L.t("Unlock the rest.", "Desbloquea el resto.")
+        case .afterFirst: return L.t("You just read Korean.")
+        case .afterSecond: return L.t("Five shapes down.")
+        case .gate: return L.t("Day {0} is in the full path.", model.progress.currentDay)
+        case .map: return L.t("Unlock the rest.")
         }
     }
 
@@ -44,7 +44,7 @@ struct PaywallView: View {
                         .contentShape(Rectangle())
                 }
                 .padding(.leading, -12)
-                .accessibilityLabel(L.t("Close", "Cerrar"))
+                .accessibilityLabel(L.t("Close"))
                 Spacer()
                 MiniSeal(hangul: lastWord)
             }
@@ -56,7 +56,7 @@ struct PaywallView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
 
-            Text(L.t("\(learned) of 40 letters are yours.", "\(learned) de 40 letras son tuyas."))
+            Text(L.t("{0} of 40 letters are yours.", learned))
                 .font(Face.ui(17, weight: 500))
                 .foregroundStyle(Palette.gray)
                 .padding(.top, 8)
@@ -68,18 +68,17 @@ struct PaywallView: View {
             }
             .padding(.top, 16)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(L.t("\(learned) letters learned, \(40 - learned) still to learn",
-                                    "\(learned) letras aprendidas, faltan \(40 - learned)"))
+            .accessibilityLabel(L.t("{0} letters learned, {1} still to learn", learned, 40 - learned))
 
-            Text(L.t("Unlock all 40 letters, plus", "Desbloquea las 40 letras, y además"))
+            Text(L.t("Unlock all 40 letters, plus"))
                 .font(Face.ui(17))
                 .foregroundStyle(Palette.ink)
                 .padding(.top, 18)
 
             VStack(alignment: .leading, spacing: 8) {
-                check(L.t("Final consonants (batchim)", "Consonantes finales (batchim)"))
-                check(L.t("Writing, stroke by stroke", "Escritura, trazo a trazo"))
-                check(L.t("Reading packs: signs, menus, names", "Lecturas: letreros, menús, nombres"))
+                check(L.t("Final consonants (batchim)"))
+                check(L.t("Writing, stroke by stroke"))
+                check(L.t("Reading packs: signs, menus, names"))
             }
             .padding(.top, 10)
         }
@@ -92,7 +91,7 @@ struct PaywallView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 10) {
                 MascotView(mouth: .flat, size: 46)
-                Text(L.t("Pay once.\nKeep it.", "Paga una vez.\nEs tuyo."))
+                Text(L.t("Pay once.\nKeep it."))
                     .font(Face.ui(20))
                     .foregroundStyle(Palette.ink)
                     .lineLimit(2)
@@ -109,9 +108,9 @@ struct PaywallView: View {
                 if store.phase == .purchasing || store.phase == .loading {
                     ProgressView().tint(Palette.paper)
                 } else if let price = store.displayPrice {
-                    Text(L.t("Unlock everything · \(price)", "Desbloquear todo · \(price)"))
+                    Text(L.t("Unlock everything · {0}", price))
                 } else {
-                    Text(L.t("Unlock everything", "Desbloquear todo"))
+                    Text(L.t("Unlock everything"))
                 }
             }
             .buttonStyle(PrimaryButtonStyle())
@@ -128,12 +127,12 @@ struct PaywallView: View {
                 .padding(.top, 6)
 
             HStack(spacing: 28) {
-                Button(L.t("Restore purchase", "Restaurar compra")) {
+                Button(L.t("Restore purchase")) {
                     Task { await store.restore() }
                 }
                 .buttonStyle(LinkButtonStyle())
                 .disabled(store.restoring)
-                Button(context == .gate ? L.t("Back to the map", "Volver al mapa") : L.t("Not now", "Ahora no")) {
+                Button(context == .gate ? L.t("Back to the map") : L.t("Not now")) {
                     model.dismissPaywall(context)
                 }
                 .buttonStyle(LinkButtonStyle())
@@ -161,9 +160,9 @@ struct PaywallView: View {
     private var status: String {
         switch store.phase {
         case .failed(let message): return message
-        case .pending: return L.t("Waiting for approval.", "Esperando aprobación.")
-        case .unavailable: return L.t("The App Store is not reachable right now.", "No se puede conectar con el App Store ahora.")
-        default: return L.t("One-time purchase. No subscription.", "Compra única. Sin suscripción.")
+        case .pending: return L.t("Waiting for approval.")
+        case .unavailable: return L.t("The App Store is not reachable right now.")
+        default: return L.t("One-time purchase. No subscription.")
         }
     }
 

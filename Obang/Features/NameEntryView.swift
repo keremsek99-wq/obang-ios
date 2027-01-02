@@ -20,19 +20,19 @@ struct NameEntryView: View {
             }
             .padding(.top, 20)
 
-            Text(L.t("Your name,\nin Korean.", "Tu nombre,\nen coreano."))
+            Text(L.t("Your name,\nin Korean."))
                 .font(Face.ui(46))
                 .foregroundStyle(Palette.ink)
                 .lineSpacing(-4)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 28)
 
-            Text(L.t("Type it. Stamp it. Learn to read it.", "Escríbelo. Séllalo. Aprende a leerlo."))
+            Text(L.t("Type it. Stamp it. Learn to read it."))
                 .font(Face.ui(17, weight: 500))
                 .foregroundStyle(Palette.gray)
                 .padding(.top, 10)
 
-            Text(L.t("YOUR NAME", "TU NOMBRE"))
+            Text(L.t("YOUR NAME"))
                 .font(Face.ui(12))
                 .tracking(1.4)
                 .foregroundStyle(Palette.gray)
@@ -52,17 +52,17 @@ struct NameEntryView: View {
                 .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.white))
                 .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Palette.ink, lineWidth: 2))
                 .padding(.top, 8)
-                .accessibilityLabel(L.t("Your name", "Tu nombre"))
+                .accessibilityLabel(L.t("Your name"))
 
-            Button(L.t("Make my seal", "Hacer mi sello"), action: submit)
+            Button(L.t("Make my seal"), action: submit)
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(trimmed.isEmpty)
                 .opacity(trimmed.isEmpty ? 0.45 : 1)
                 .padding(.top, 12)
 
             Text(failed
-                 ? L.t("Use letters, for example Sofia.", "Usa letras, por ejemplo Sofia.")
-                 : L.t("No account. No paperwork.", "Sin cuenta. Sin papeleo."))
+                 ? L.t("Use letters, for example Sofia.")
+                 : L.t("No account. No paperwork."))
                 .font(Face.ui(14, weight: 500))
                 .foregroundStyle(failed ? Palette.red : Palette.gray)
                 .frame(maxWidth: .infinity)
@@ -70,7 +70,7 @@ struct NameEntryView: View {
 
             Spacer(minLength: 12)
 
-            Text(L.t("FIVE SHAPES. EVERY CONSONANT.", "CINCO FORMAS. TODAS LAS CONSONANTES."))
+            Text(L.t("FIVE SHAPES. EVERY CONSONANT."))
                 .font(Face.ui(12))
                 .tracking(1.4)
                 .foregroundStyle(Palette.gray)

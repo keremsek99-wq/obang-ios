@@ -16,11 +16,11 @@ struct SealScreen: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
                 MascotView(mouth: .happy, size: 40)
-                Text(L.t("Stamped. It's official.", "Sellado. Es oficial."))
+                Text(L.t("Stamped. It's official."))
                     .font(Face.ui(16))
                     .foregroundStyle(Palette.ink)
                 Spacer()
-                Button(L.t("Edit", "Editar")) { model.editName() }
+                Button(L.t("Edit")) { model.editName() }
                     .buttonStyle(LinkButtonStyle())
             }
             .padding(.top, 12)
@@ -41,7 +41,7 @@ struct SealScreen: View {
             }
             .padding(.top, 10)
 
-            Text(L.t("\(learned) of 40 letters are already yours.", "\(learned) de 40 letras ya son tuyas."))
+            Text(L.t("{0} of 40 letters are already yours.", learned))
                 .font(Face.ui(18))
                 .foregroundStyle(Palette.ink)
                 .padding(.top, 26)
@@ -57,8 +57,7 @@ struct SealScreen: View {
             .padding(.top, 10)
             .accessibilityHidden(true)
 
-            Text(L.t("Closest Korean spelling. Tap Edit and type it the way it sounds to adjust it.",
-                     "La grafía coreana más cercana. Toca Editar y escríbelo como suena para ajustarla."))
+            Text(L.t("Closest Korean spelling. Tap Edit and type it the way it sounds to adjust it."))
                 .font(Face.ui(13, weight: 500))
                 .foregroundStyle(Palette.gray)
                 .fixedSize(horizontal: false, vertical: true)
@@ -73,16 +72,16 @@ struct SealScreen: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 10) {
                 Button(model.progress.completedLessons == 0
-                       ? L.t("Learn to read it", "Aprende a leerlo")
-                       : L.t("Back to the map", "Volver al mapa")) {
+                       ? L.t("Learn to read it")
+                       : L.t("Back to the map")) {
                     model.leaveSeal()
                 }
                 .buttonStyle(PrimaryButtonStyle())
 
                 if let shareImage {
                     ShareLink(item: shareImage,
-                              preview: SharePreview(L.t("My name in Korean", "Mi nombre en coreano"), image: shareImage)) {
-                        Text(L.t("Share my seal", "Compartir mi sello"))
+                              preview: SharePreview(L.t("My name in Korean"), image: shareImage)) {
+                        Text(L.t("Share my seal"))
                     }
                     .buttonStyle(OutlineButtonStyle())
                 }
@@ -119,7 +118,7 @@ struct SealScreen: View {
             Text(model.progress.name ?? "")
                 .font(Face.ui(26))
                 .foregroundStyle(Palette.ink)
-            Text(L.t("My name in Korean · Obang", "Mi nombre en coreano · Obang"))
+            Text(L.t("My name in Korean · Obang"))
                 .font(Face.ui(13, weight: 500))
                 .foregroundStyle(Palette.gray)
         }

@@ -14,9 +14,9 @@ struct ReminderTimeView: View {
     }
 
     private let choices: [Choice] = [
-        Choice(hour: 8, name: L.t("Morning", "Mañana"), time: L.t("8 am", "8:00")),
-        Choice(hour: 15, name: L.t("Afternoon", "Tarde"), time: L.t("3 pm", "15:00")),
-        Choice(hour: 20, name: L.t("Evening", "Noche"), time: L.t("8 pm", "20:00"))
+        Choice(hour: 8, name: L.t("Morning"), time: L.t("8 am")),
+        Choice(hour: 15, name: L.t("Afternoon"), time: L.t("3 pm")),
+        Choice(hour: 20, name: L.t("Evening"), time: L.t("8 pm"))
     ]
 
     private var sample: String { model.progress.reminderWord()?.hangul ?? "커피" }
@@ -28,13 +28,13 @@ struct ReminderTimeView: View {
                 .padding(.leading, -8)
                 .padding(.top, 24)
 
-            Text(L.t("Same time tomorrow?", "¿Mañana a la misma hora?"))
+            Text(L.t("Same time tomorrow?"))
                 .font(Face.ui(42))
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 18)
 
-            Text(L.t("I send one small question a day. Nothing else.", "Envío una pregunta pequeña al día. Nada más."))
+            Text(L.t("I send one small question a day. Nothing else."))
                 .font(Face.ui(17, weight: 500))
                 .foregroundStyle(Palette.gray)
                 .fixedSize(horizontal: false, vertical: true)
@@ -43,10 +43,10 @@ struct ReminderTimeView: View {
             HStack(spacing: 12) {
                 MascotView(mouth: .calm, size: 40)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(L.t("Obang · tomorrow", "Obang · mañana"))
+                    Text(L.t("Obang · tomorrow"))
                         .font(Face.ui(13))
                         .foregroundStyle(Palette.gray)
-                    Text(L.t("Can you read this? \(sample)", "¿Puedes leer esto? \(sample)"))
+                    Text(L.t("Can you read this? {0}", sample))
                         .font(Face.ui(17))
                         .foregroundStyle(Palette.ink)
                 }
@@ -92,10 +92,10 @@ struct ReminderTimeView: View {
         .scrollIndicators(.hidden)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
-                Button(L.t("Remind me", "Recuérdamelo")) { choose(hour) }
+                Button(L.t("Remind me")) { choose(hour) }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(working)
-                Button(L.t("No reminders", "Sin recordatorios")) { choose(nil) }
+                Button(L.t("No reminders")) { choose(nil) }
                     .buttonStyle(LinkButtonStyle())
                     .frame(maxWidth: .infinity)
                     .disabled(working)

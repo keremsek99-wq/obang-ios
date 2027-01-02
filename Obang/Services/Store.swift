@@ -84,14 +84,13 @@ final class Store: ObservableObject {
             case .success(let result):
                 guard case .verified(let transaction) = result, transaction.productID == Store.fullID else {
                     Telemetry.record(.purchaseFailed)
-                    phase = .failed(L.t("The purchase could not be verified.", "No se pudo verificar la compra."))
+                    phase = .failed(L.t("The purchase could not be verified."))
                     return
                 }
                 await transaction.finish()
                 await refresh()
                 Telemetry.record(hasFull ? .purchaseSuccess : .purchaseFailed)
-                phase = hasFull ? .ready : .failed(L.t("The purchase could not be confirmed. Try Restore purchase.",
-                                                       "No se pudo confirmar la compra. Prueba Restaurar compra."))
+                phase = hasFull ? .ready : .failed(L.t("The purchase could not be confirmed. Try Restore purchase."))
             case .pending:
                 // Ask to Buy: no outcome yet, so nothing is counted.
                 phase = hasFull ? .ready : .pending
@@ -127,6 +126,6 @@ final class Store: ObservableObject {
         await refresh()
         if hasFull && !ownedBefore { Telemetry.record(.restoreSuccess) }
         guard !hasFull, phase != .pending, phase != .loading else { return }
-        phase = .failed(message ?? L.t("No earlier purchase was found.", "No se encontró ninguna compra anterior."))
+        phase = .failed(message ?? L.t("No earlier purchase was found."))
     }
 }

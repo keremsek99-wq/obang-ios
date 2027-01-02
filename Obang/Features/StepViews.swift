@@ -14,7 +14,7 @@ struct MeetStepView: View {
     var body: some View {
         VStack(spacing: 0) {
             StepPanel(family: family) {
-                Text(L.t("NEW LETTER", "LETRA NUEVA"))
+                Text(L.t("NEW LETTER"))
                     .font(Face.ui(12))
                     .tracking(1.4)
                     .foregroundStyle(PanelColors.text(family).opacity(0.8))
@@ -51,7 +51,7 @@ struct MeetStepView: View {
             .padding(.top, 20)
 
             Spacer(minLength: 12)
-            NextButton(title: L.t("Got it", "Entendido"), enabled: true, action: onNext)
+            NextButton(title: L.t("Got it"), enabled: true, action: onNext)
         }
     }
 }
@@ -71,11 +71,11 @@ struct DeriveStepView: View {
         VStack(spacing: 0) {
             StepPanel(family: family) {
                 Text(derivation.added.count == 1
-                     ? L.t("Add one stroke.", "Añade un trazo.")
-                     : L.t("Add two strokes.", "Añade dos trazos."))
+                     ? L.t("Add one stroke.")
+                     : L.t("Add two strokes."))
                     .font(Face.ui(36))
                     .foregroundStyle(PanelColors.text(family))
-                Text(L.t("Trace the dashed line.", "Sigue la línea punteada."))
+                Text(L.t("Trace the dashed line."))
                     .font(Face.ui(17, weight: 500))
                     .foregroundStyle(PanelColors.text(family).opacity(0.85))
                     .padding(.top, 6)
@@ -124,11 +124,11 @@ struct WriteStepView: View {
         VStack(spacing: 0) {
             StepPanel(family: family) {
                 Text(strokes.count == 1
-                     ? L.t("One stroke.", "Un trazo.")
-                     : L.t("\(strokes.count) strokes.", "\(strokes.count) trazos."))
+                     ? L.t("One stroke.")
+                     : L.t("{0} strokes.", strokes.count))
                     .font(Face.ui(36))
                     .foregroundStyle(PanelColors.text(family))
-                Text(L.t("Trace each one, in order.", "Traza cada uno, en orden."))
+                Text(L.t("Trace each one, in order."))
                     .font(Face.ui(17, weight: 500))
                     .foregroundStyle(PanelColors.text(family).opacity(0.85))
                     .padding(.top, 6)
@@ -144,7 +144,7 @@ struct WriteStepView: View {
 
             VStack(spacing: 16) {
                 MascotLine(mouth: traced ? .happy : .calm,
-                           text: L.t("Left to right, top to bottom.", "De izquierda a derecha, de arriba abajo."))
+                           text: L.t("Left to right, top to bottom."))
                 SpeakButton(text: Hangul.spoken(char), label: Hangul.spokenRoman(char),
                             background: Palette.tint(family), foreground: Palette.ink)
             }
@@ -192,7 +192,7 @@ struct BuildStepView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 14) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(L.t("BUILD THE WORD", "FORMA LA PALABRA"))
+                    Text(L.t("BUILD THE WORD"))
                         .font(Face.ui(12))
                         .tracking(1.4)
                         .foregroundStyle(Palette.gray)
@@ -213,7 +213,7 @@ struct BuildStepView: View {
                             .frame(width: 48, height: 48)
                             .overlay(Circle().strokeBorder(Palette.ink, lineWidth: 2))
                     }
-                    .accessibilityLabel(L.t("Play the word", "Reproducir la palabra"))
+                    .accessibilityLabel(L.t("Play the word"))
                 }
             }
             .padding(.top, 18)
@@ -232,14 +232,13 @@ struct BuildStepView: View {
 
             Text(done
                  ? "\(word.hangul) = \(L.t(word.meaning))"
-                 : L.t("The vowel's shape picks its side.", "La forma de la vocal elige su lado."))
+                 : L.t("The vowel's shape picks its side."))
                 .font(Face.ui(20))
                 .foregroundStyle(Palette.ink)
                 .padding(.top, 24)
             Text(done
                  ? word.roman
-                 : L.t("Tall vowels stand to the right. Flat vowels sit below.",
-                       "Las vocales altas van a la derecha. Las planas, debajo."))
+                 : L.t("Tall vowels stand to the right. Flat vowels sit below."))
                 .font(Face.ui(15, weight: 500))
                 .foregroundStyle(Palette.gray)
                 .fixedSize(horizontal: false, vertical: true)
@@ -247,7 +246,7 @@ struct BuildStepView: View {
 
             Spacer(minLength: 12)
 
-            Text(L.t("TAP OR DRAG A LETTER", "TOCA O ARRASTRA UNA LETRA"))
+            Text(L.t("TAP OR DRAG A LETTER"))
                 .font(Face.ui(12))
                 .tracking(1.4)
                 .foregroundStyle(Palette.gray)
@@ -370,7 +369,7 @@ struct ReadStepView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Text(L.t("READ IT", "LÉELA"))
+            Text(L.t("READ IT"))
                 .font(Face.ui(12))
                 .tracking(1.4)
                 .foregroundStyle(Palette.gray)
@@ -385,7 +384,7 @@ struct ReadStepView: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: 170)
 
-            Text(solved ? "= \(L.t(word.meaning))" : L.t("How does it sound?", "¿Cómo suena?"))
+            Text(solved ? "= \(L.t(word.meaning))" : L.t("How does it sound?"))
                 .font(Face.ui(22))
                 .foregroundStyle(Palette.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -401,7 +400,7 @@ struct ReadStepView: View {
                 Button {
                     speaker.say(word.hangul)
                 } label: {
-                    Label(L.t("Hear it", "Escúchala"), systemImage: "play.fill")
+                    Label(L.t("Hear it"), systemImage: "play.fill")
                         .font(Face.ui(16))
                         .foregroundStyle(Palette.ink)
                         .frame(minHeight: 44)
@@ -454,7 +453,7 @@ struct RecallStepView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            MascotLine(mouth: .flat, text: L.t("Low on ink. Which sound is it?", "Poca tinta. ¿Qué sonido es?"))
+            MascotLine(mouth: .flat, text: L.t("Low on ink. Which sound is it?"))
                 .padding(.top, 18)
 
             JamoTile(char: char, look: .learned, size: 150)
@@ -469,7 +468,7 @@ struct RecallStepView: View {
             .padding(.top, 26)
 
             if answered {
-                Text(wasRight ? L.t("Topped up.", "Recargada.") : L.t(Hangul.note(char)))
+                Text(wasRight ? L.t("Topped up.") : L.t(Hangul.note(char)))
                     .font(Face.ui(16, weight: 500))
                     .foregroundStyle(Palette.gray)
                     .fixedSize(horizontal: false, vertical: true)
