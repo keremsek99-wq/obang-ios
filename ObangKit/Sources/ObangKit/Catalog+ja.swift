@@ -51,7 +51,7 @@ enum CatalogJA {
         "Terms": "利用規約",
         "Done": "完了",
         // Obang/Features/NameEntryView.swift
-        "Your name,\nin Korean.": "あなたの名前を、\nハングルで。",
+        "Your name,\nin Korean.": "名前を、\nハングルで。",
         "Type it. Stamp it. Learn to read it.": "入力して、はんこを押して、読めるようになろう。",
         "YOUR NAME": "名前",
         "Sofia": "さくら",
@@ -61,7 +61,7 @@ enum CatalogJA {
         "No account. No paperwork.": "アカウント不要。手続きもなし。",
         "FIVE SHAPES. EVERY CONSONANT.": "5つの形で、すべての子音。",
         // Obang/Features/PaywallView.swift
-        "You just read Korean.": "いま、韓国語を読みました。",
+        "You just read Korean.": "いま、韓国語を\n読みました。",
         "Five shapes down.": "5つの形をクリア。",
         "Day {0} is in the full path.": "{0}日目はフルコースに含まれます。",
         "Unlock the rest.": "残りをアンロック。",
