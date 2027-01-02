@@ -37,6 +37,19 @@ schemes:
       storeKitConfiguration: Obang/Obang.storekit
     archive:
       config: Release
+  # The end-to-end tests on a simulator (.github/workflows/e2e.yml). Kept out of the Obang scheme, so the
+  # TestFlight archive and the unsigned CI build never build the test targets.
+  ObangE2E:
+    build:
+      targets:
+        Obang: all
+        ObangStoreTests: [test]
+        ObangUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - ObangStoreTests
+        - ObangUITests
 targets:
   Obang:
     type: application
@@ -60,3 +73,34 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1"
+  # The app's purchase code against StoreKit Test, run inside the app on a simulator.
+  ObangStoreTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: ObangStoreTests
+      - path: Obang/Obang.storekit
+        buildPhase: resources
+    dependencies:
+      - target: Obang
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.obang.storetests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Obang.app/Obang
+        BUNDLE_LOADER: $(TEST_HOST)
+  # The app driven through its screens on a simulator.
+  ObangUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: ObangUITests
+      - path: Obang/Obang.storekit
+        buildPhase: resources
+    dependencies:
+      - target: Obang
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.obang.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Obang

@@ -1,0 +1,104 @@
+name: E2E
+
+# The app from first launch to a purchase, on a simulator: the screens (ObangUITests) and the purchase code
+# (ObangStoreTests), both with StoreKit Test and Obang/Obang.storekit. No App Store account, no money, and the
+# usage counts are written to a file instead of being posted. Screenshots and the counts are uploaded as an
+# artifact, also when a test fails.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "test/**"
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: Simulator end to end
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: |
+          set -euo pipefail
+          app=/Applications/Xcode_26.5.app
+          if [ ! -d "$app" ]; then
+            app=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)
+          fi
+          if [ -z "$app" ] || [ ! -d "$app" ]; then
+            echo "No Xcode 26 on this runner."; ls -1 /Applications | grep -i xcode || true; exit 1
+          fi
+          sudo xcode-select -s "$app"
+          xcodebuild -version
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Boot a simulator
+        run: |
+          set -euo pipefail
+          # Typing goes through the on-screen keyboard.
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          DEVICE_TYPE=$(xcrun simctl list devicetypes | grep -E "iPhone 1[6-9] Pro \(" | head -1 | sed -E 's/.*\((com\.apple[^)]*)\).*/\1/')
+          RUNTIME=$(xcrun simctl list runtimes | grep -E "^iOS" | tail -1 | sed -E 's/.* - (com\.apple[^ ]*).*/\1/')
+          echo "device type $DEVICE_TYPE, runtime $RUNTIME"
+          UDID=$(xcrun simctl create e2e "$DEVICE_TYPE" "$RUNTIME")
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+      - name: Run the tests
+        id: tests
+        run: |
+          set -uo pipefail
+          xcodebuild test -project Obang.xcodeproj -scheme ObangE2E \
+            -destination "platform=iOS Simulator,id=${UDID}" \
+            -derivedDataPath "${RUNNER_TEMP}/dd" \
+            -resultBundlePath "${RUNNER_TEMP}/e2e.xcresult" \
+            -parallel-testing-enabled NO \
+            CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual CODE_SIGNING_REQUIRED=NO \
+            DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER="" \
+            > "${RUNNER_TEMP}/xcodebuild.log" 2>&1
+          status=$?
+          grep -E "Test Case .*(passed|failed)|error:|E2E-NOTE|\*\* TEST|Executed [0-9]+ tests" "${RUNNER_TEMP}/xcodebuild.log" || true
+          if [ "$status" -ne 0 ]; then
+            echo "--- last lines of the log ---"
+            tail -60 "${RUNNER_TEMP}/xcodebuild.log"
+          fi
+          exit "$status"
+      - name: Collect screenshots and usage counts
+        if: always()
+        run: |
+          set -uo pipefail
+          mkdir -p artifacts/raw artifacts/e2e
+          if [ -d "${RUNNER_TEMP}/e2e.xcresult" ]; then
+            xcrun xcresulttool export attachments --path "${RUNNER_TEMP}/e2e.xcresult" --output-path artifacts/raw || true
+          fi
+          DATA=$(xcrun simctl get_app_container "${UDID}" com.keremsekerci.obang data 2>/dev/null || true)
+          CAPTURE=""
+          if [ -n "$DATA" ] && [ -f "$DATA/Library/Caches/funnel-capture.jsonl" ]; then
+            CAPTURE="$DATA/Library/Caches/funnel-capture.jsonl"
+          fi
+          python3 scripts/e2e_collect.py artifacts/raw "$CAPTURE" artifacts/e2e
+          cp "${RUNNER_TEMP}/xcodebuild.log" artifacts/e2e/xcodebuild.log 2>/dev/null || true
+          grep -E "Test Case .*(passed|failed)|E2E-NOTE|Executed [0-9]+ tests" "${RUNNER_TEMP}/xcodebuild.log" > artifacts/e2e/test-results.txt 2>/dev/null || true
+          ls -1 artifacts/e2e
+          {
+            echo "### Tests"
+            echo '```'
+            cat artifacts/e2e/test-results.txt 2>/dev/null || echo "no results"
+            echo '```'
+            echo "### Usage counts, in order (not posted)"
+            echo '```'
+            cat artifacts/e2e/funnel-in-order.txt 2>/dev/null || echo "no capture"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e
+          path: artifacts/e2e
+          if-no-files-found: warn

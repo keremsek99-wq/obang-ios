@@ -41,6 +41,8 @@ final class AppModel: ObservableObject {
 
     init() {
         #if DEBUG
+        // The end-to-end tests can ask for a fresh or a seeded start (TestHooks.swift).
+        TestHooks.prepare()
         if Demo.screen != nil {
             progress = Demo.progress()
             screen = Demo.startScreen()
