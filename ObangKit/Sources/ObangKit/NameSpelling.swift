@@ -141,6 +141,13 @@ public enum NameSpelling {
             s = Array(s.dropLast(3)) + sound + [closing]
         }
 
+        // An ending without stress: Hudson 허드슨, Hayden 헤이든, Paxton 팩스턴, Sheldon 셸던.
+        if s.count >= 5, s[s.count - 1] == "n" {
+            let ending = String(s[(s.count - 3)...])
+            if ending == "son" || ending == "den" { s[s.count - 2] = "ㅡ" }
+            if ending == "ton" || ending == "don" { s[s.count - 2] = "ㅓ" }
+        }
+
         var units: [Unit] = []
         var pendingY = false
         var pendingW = false
@@ -175,7 +182,10 @@ public enum NameSpelling {
                 let before = s[i - 2]
                 let saidAfterR = s[i - 1] == "r" && !isVowelLetter(before) && before != "r" && before != "y"
                 let saidAfterN = s[i - 1] == "n" && (before == "d" || before == "h")
-                if !saidAfterR && !saidAfterN {
+                // Greek names say it: Persephone, Penelope, Hermione.
+                let saidInGreek = key.hasSuffix("phone") || key.hasSuffix("lope") || key.hasSuffix("iope")
+                    || key.hasSuffix("ione")
+                if !saidAfterR && !saidAfterN && !saidInGreek {
                     i += 1
                     continue
                 }
@@ -184,7 +194,12 @@ public enum NameSpelling {
             if "aeiou".contains(c) {
                 var jamo: [Character] = [plainVowel(c)]
                 var used = 1
-                if let next = peek(1) {
+                if c == "e", peek(1) == "i", peek(2) == "g", peek(3) == "h" {
+                    // eigh: Everleigh 에벌리 at the end of a longer name, Leighton 레이턴 elsewhere.
+                    let ending = i + 4 == s.count && units.contains(where: { $0.isVowel })
+                    jamo = ending ? ["ㅣ"] : ["ㅔ", "ㅣ"]
+                    used = 4
+                } else if let next = peek(1) {
                     let afterPair = peek(2)
                     switch String([c, next]) {
                     case "ee", "ea", "ie": jamo = ["ㅣ"]; used = 2
@@ -194,7 +209,10 @@ public enum NameSpelling {
                     case "au", "oa": jamo = ["ㅗ"]; used = 2
                     case "oi": jamo = ["ㅗ", "ㅣ"]; used = 2
                     case "ay", "ey":
-                        if !isVowelLetter(afterPair) { jamo = ["ㅔ", "ㅣ"]; used = 2 }
+                        if c == "e", afterPair == nil, units.contains(where: { $0.isVowel }) {
+                            // ey at the end of a longer name: Wrenley 렌리, Harvey 하비.
+                            jamo = ["ㅣ"]; used = 2
+                        } else if !isVowelLetter(afterPair) { jamo = ["ㅔ", "ㅣ"]; used = 2 }
                     case "oy":
                         if !isVowelLetter(afterPair) { jamo = ["ㅗ", "ㅣ"]; used = 2 }
                     case "aw":
@@ -202,10 +220,12 @@ public enum NameSpelling {
                     default: break
                     }
                 }
-                var long = used == 2
+                var long = used >= 2
                 // An r that no vowel follows is not said; it colours the vowel before it: Kirk 커크, Bert 버트.
                 if i + used < s.count, s[i + used] == "r", !isVowelLetter(peek(used + 1)), peek(used + 1) != "y" {
                     if used == 1, "eiu".contains(c) { jamo = ["ㅓ"] }
+                    // eer and ier keep their vowel and add one: Greer 그리어, Pierce 피어스.
+                    if used == 2, jamo == ["ㅣ"], s[i + 1] == "e" { jamo = ["ㅣ", "ㅓ"] }
                     long = true
                     used += 1
                 }
@@ -214,12 +234,26 @@ public enum NameSpelling {
                 continue
             }
 
-            // A doubled consonant is said once. l, n and m can close one block and open the next.
-            while let next = peek(1), next == c, !"lnm".contains(c) { i += 1 }
+            // A doubled consonant is said once. l, n and m can close one block and open the next, but only
+            // when a vowel that is said follows: Anna 안나 and Ella 엘라, but Lynn 린 and Estelle 에스텔.
+            while let next = peek(1), next == c {
+                let after = peek(2)
+                let saidVowelFollows = isVowelLetter(after) && !(after == "e" && i + 2 == s.count - 1)
+                if "lnm".contains(c) && saidVowelFollows { break }
+                i += 1
+            }
 
             switch c {
             case "y":
-                if isVowelLetter(peek(1)) { pendingY = true } else { addVowels(["ㅣ"], long: false) }
+                if isVowelLetter(peek(1)) {
+                    pendingY = true
+                } else if peek(1) == "r", !isVowelLetter(peek(2)) {
+                    // yr with no vowel after it: Zephyr 제퍼, Myrtle 머틀.
+                    addVowels(["ㅓ"], long: true)
+                    i += 1
+                } else {
+                    addVowels(["ㅣ"], long: false)
+                }
             case "w":
                 if isVowelLetter(peek(1)) { pendingW = true } else { addVowels(["ㅜ"], long: false) }
             case "h":
@@ -275,6 +309,8 @@ public enum NameSpelling {
             case "x":
                 units.append(Unit(jamo: "ㅋ", closes: "ㄱ"))
                 units.append(Unit(jamo: "ㅅ"))
+                // The s of xs is already written: Jaxson.
+                if peek(1) == "s" { i += 1 }
             case "n":
                 if peek(1) == "g", !isVowelLetter(peek(2)) {
                     units.append(Unit(jamo: "ㅇ", closes: "ㅇ"))
@@ -285,7 +321,10 @@ public enum NameSpelling {
             case "m": units.append(Unit(jamo: "ㅁ", closes: "ㅁ"))
             case "l": units.append(Unit(jamo: "ㄹ", closes: "ㄹ", liquid: true))
             case "b": units.append(Unit(jamo: "ㅂ", weakClose: "ㅂ"))
-            case "d": units.append(Unit(jamo: "ㄷ"))
+            case "d":
+                // dg before e, i or y is one sound: Ledger 레저.
+                if peek(1) == "g", let after = peek(2), "eiy".contains(after) { break }
+                units.append(Unit(jamo: "ㄷ"))
             case "f": units.append(Unit(jamo: "ㅍ"))
             case "g":
                 if let next = peek(1), "eiy".contains(next) {

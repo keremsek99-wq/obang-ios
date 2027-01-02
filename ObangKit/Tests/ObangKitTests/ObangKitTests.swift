@@ -263,6 +263,19 @@ final class ObangKitTests: XCTestCase {
         XCTAssertEqual(NameSpelling.transliterate("andre"), "안드레")
         XCTAssertEqual(NameSpelling.transliterate("christa"), "크리스타")
         XCTAssertEqual(NameSpelling.transliterate("thad"), "사드")
+        XCTAssertEqual(NameSpelling.transliterate("persephone"), "퍼세포네")
+        // A doubled letter at the end is said once.
+        XCTAssertEqual(NameSpelling.transliterate("oaklynn"), "오클린")
+        XCTAssertEqual(NameSpelling.transliterate("estelle"), "에스텔")
+        XCTAssertEqual(NameSpelling.transliterate("anna"), "안나")
+        // Endings of newer names.
+        XCTAssertEqual(NameSpelling.transliterate("wrenley"), "렌리")
+        XCTAssertEqual(NameSpelling.transliterate("everleigh"), "에벌리")
+        XCTAssertEqual(NameSpelling.transliterate("zayden"), "제이든")
+        XCTAssertEqual(NameSpelling.transliterate("jaxson"), "작슨")
+        XCTAssertEqual(NameSpelling.transliterate("greer"), "그리어")
+        XCTAssertEqual(NameSpelling.transliterate("zephyr"), "제퍼")
+        XCTAssertEqual(NameSpelling.transliterate("ledger"), "레저")
     }
 
     /// Not a check of correctness: prints how the sound rules spell names that are on no list, in both

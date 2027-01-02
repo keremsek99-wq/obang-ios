@@ -64,9 +64,10 @@ Brian 브라이안. They are unchanged: for each, the listed spelling and the al
 - **67 more names on the checked lists**: the 26 corrected names of that sample, and 41 names the author found
   wrong while reading the long list (Sasha, Dante, Leila, Angelo, Moses and others). The long list was also
   searched for spellings that contain a Korean swear word; two were found and respelled (Canyon, Kenyon).
-- **The English sound rules** got five small fixes for the names still left to them: first letters that are not
+- **The English sound rules** got small fixes for the names still left to them: first letters that are not
   said (Knox, Wren, Rhett), a last e that is not said (Nadine, Blanche), y before a silent e (Clyde, Bryce),
-  ch before r or l (Christa), and th as ㅅ.
+  ch before r or l (Christa), th as ㅅ, a doubled letter at the end (Lynn, Estelle), and the endings of newer
+  names (Wrenley, Everleigh, Zayden, Jaxson). `testEnglishRulesForNamesOnNoList` holds one example of each.
 
 ## How good the long list is
 
