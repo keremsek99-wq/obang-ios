@@ -1,0 +1,18 @@
+{
+  "productID": "com.keremsekerci.obang.full",
+  "type": "NonConsumable",
+  "appleID": "6855250705",
+  "familySharing": true,
+  "basePrice": "4.99 USD",
+  "localizations": {
+    "en-US": {
+      "name": "Obang Full Path",
+      "description": "All 40 letters, writing and reading packs."
+    },
+    "es-MX": {
+      "name": "Obang Ruta Completa",
+      "description": "Las 40 letras, escritura y lecturas."
+    }
+  },
+  "reviewNotes": "One non-consumable. It unlocks days 3 to 7 of the course, writing practice for every learned letter and the three reading packs. Days 1 and 2 and the name seal stay free. To see it: finish the first lesson (about three minutes) and the offer appears; Restore purchase is on the same screen and in Settings."
+}

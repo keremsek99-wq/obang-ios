@@ -4,11 +4,12 @@ import ObangKit
 
 /// Debug-only screenshot mode: `-demoScreen <name> [-demoDays N] [-demoDaysAgo N] [-demoName Sofia]` opens one
 /// screen in a fixed state, so scripts/screenshots.sh can capture every screen on a simulator.
+/// `-demoLow N` leaves N letters low on ink on the map.
 /// Nothing is saved while it is on.
 enum Demo {
     static var screen: String? { UserDefaults.standard.string(forKey: "demoScreen") }
 
-    static let stepScreens = ["meet", "meetchild", "derive", "build", "buildfinal", "read", "write", "recall", "info"]
+    static let stepScreens = ["meet", "meetchild", "derive", "build", "buildmid", "buildfinal", "read", "write", "writemid", "recall", "info"]
 
     static func progress() -> LearnerProgress {
         let defaults = UserDefaults.standard
@@ -26,6 +27,13 @@ enum Demo {
             }
         }
         progress.reminderAsked = days > 0
+        // -demoLow N leaves only N letters low on ink; the others are topped up.
+        if defaults.object(forKey: "demoLow") != nil {
+            let keep = max(0, defaults.integer(forKey: "demoLow"))
+            for letter in progress.lowOnInk(now: Date()).dropFirst(keep) {
+                progress.recordReview(letter, success: true, now: Date())
+            }
+        }
         return progress
     }
 
@@ -77,6 +85,8 @@ struct DemoStep: View {
             }
         case "build":
             BuildStepView(word: Word("커피", "coffee", "café"), onNext: {})
+        case "buildmid":
+            BuildStepView(word: Word("커피", "coffee", "café"), onNext: {}, startPlaced: 1)
         case "buildfinal":
             BuildStepView(word: Word("한글", "Hangul", "hangul"), onNext: {})
         case "read":
@@ -85,6 +95,8 @@ struct DemoStep: View {
                          onNext: {})
         case "write":
             WriteStepView(char: "ㅂ", onNext: {})
+        case "writemid":
+            WriteStepView(char: "ㅂ", onNext: {}, startAt: 2)
         case "recall":
             RecallStepView(char: "ㅋ", onResult: { _ in }, onNext: {})
         default:
