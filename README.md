@@ -34,6 +34,12 @@ The scheme runs with `Obang/Obang.storekit`, so the purchase works in the simula
   tests and type check, and `scripts/check_funnel.py` (the app and the worker allow the same events; the privacy
   manifest declares the counts).
 - `TestFlight` (push to `main`): signed archive and upload. Skips with a notice until the secrets below exist.
+- `E2E` (push to `test/**`, or by hand): the app on a simulator from first launch to a purchase. `ObangUITests`
+  drives the screens (the name, four names on the seal, the offer with its price, a purchase, a reset, a failed
+  payment, Ask to Buy); `ObangStoreTests` runs the purchase code inside the app. Both use StoreKit Test with
+  `Obang/Obang.storekit`, so no account and no money is involved, and the usage counts are written to a file
+  instead of being posted (`Obang/App/TestHooks.swift`, debug builds only). Screenshots and the counts are in the
+  run's `e2e` artifact.
 - `Screenshots` (push to `feature/**`, or by hand): every screen on a simulator in English and Spanish, with the
   debug-only demo mode (`-demoScreen`, `Obang/App/Demo.swift`). Images land on the branch `shots/latest`.
 

@@ -5,6 +5,7 @@ import ObangKit
 /// version, the region and language from the phone's settings, the distribution and the day. No identifier, and
 /// never the learner's name. Sending is off when `ObangFunnelEndpoint` in Info.plist is empty. A DEBUG build sends
 /// nothing unless it is launched with `-obangFunnelDebug YES`, and then its counts are marked `env=debug`.
+/// With `-obangFunnelCapture YES` a DEBUG build writes the counts to a file and posts nothing.
 /// TestFlight installs are marked `env=testflight`.
 enum Telemetry {
     static func record(_ event: FunnelEvent) {
@@ -32,12 +33,20 @@ enum Telemetry {
         let raw = Bundle.main.object(forInfoDictionaryKey: "ObangFunnelEndpoint") as? String
         let endpoint = FunnelEndpoint.url(from: raw)
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        #if DEBUG
+        // The end-to-end tests keep the counts in a file instead of posting them (TestHooks.swift).
+        let captured = TestHooks.capturesFunnel && Demo.screen == nil
+        let transport: any FunnelTransport = captured ? CapturingFunnelTransport() : URLSessionFunnelTransport()
+        #else
+        let captured = false
+        let transport: any FunnelTransport = URLSessionFunnelTransport()
+        #endif
         return FunnelLog(
             endpoint: endpoint,
-            enabled: endpoint != nil && sendingAllowed,
+            enabled: endpoint != nil && (sendingAllowed || captured),
             context: { context() },
             store: FileFunnelStore(url: dir.appendingPathComponent("funnel.json")),
-            transport: URLSessionFunnelTransport()
+            transport: transport
         )
     }()
 

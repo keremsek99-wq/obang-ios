@@ -20,8 +20,24 @@ final class Store: ObservableObject {
 
     private var updates: Task<Void, Never>?
 
+    /// Set while an Ask to Buy request made on this phone has no answer yet. It is saved, because the answer
+    /// can come days later, after the app was closed.
+    private static let askedKey = "obang.askToBuyWaiting"
+
+    /// Debug-only, for the end-to-end tests (`-obangTestManualRestore YES`): the app does not look for a
+    /// purchase on its own, so that only the Restore button can find one.
+    private let restoreOnly: Bool = {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "obangTestManualRestore")
+        #else
+        return false
+        #endif
+    }()
+
     init() {
         updates = Task { [weak self] in
+            // Transactions that come on their own: an approved Ask to Buy request, a refund, a purchase made on
+            // another device, or one shared by the family.
             for await update in StoreKit.Transaction.updates {
                 if case .verified(let transaction) = update, transaction.productID == Store.fullID {
                     await transaction.finish()
@@ -48,16 +64,29 @@ final class Store: ObservableObject {
         }
     }
 
-    func refresh() async {
+    /// `asked` is true when the learner asked for it, by buying or by tapping Restore.
+    func refresh(asked: Bool = false) async {
+        if restoreOnly && !asked { return }
         var owned = false
         for await entitlement in StoreKit.Transaction.currentEntitlements {
             if case .verified(let transaction) = entitlement,
                transaction.productID == Store.fullID, transaction.revocationDate == nil {
                 owned = true
+                countAnApprovedRequest(transaction)
             }
         }
         hasFull = owned
         if owned && phase == .pending { phase = .ready }
+    }
+
+    /// An Ask to Buy request this phone made, now approved, is this phone's purchase and is counted once.
+    /// A purchase made on another device, or shared by the family, unlocks the app and is not counted:
+    /// nobody bought anything here.
+    private func countAnApprovedRequest(_ transaction: StoreKit.Transaction) {
+        let defaults = UserDefaults.standard
+        guard defaults.bool(forKey: Store.askedKey), transaction.ownershipType == .purchased else { return }
+        defaults.set(false, forKey: Store.askedKey)
+        Telemetry.record(.purchaseSuccess)
     }
 
     var displayPrice: String? { product?.displayPrice }
@@ -79,6 +108,8 @@ final class Store: ObservableObject {
     func buy() async {
         guard canBuy, let product else { return }
         phase = .purchasing
+        // A new try replaces an earlier request that was never answered.
+        UserDefaults.standard.set(false, forKey: Store.askedKey)
         do {
             switch try await product.purchase() {
             case .success(let result):
@@ -88,12 +119,13 @@ final class Store: ObservableObject {
                     return
                 }
                 await transaction.finish()
-                await refresh()
+                await refresh(asked: true)
                 Telemetry.record(hasFull ? .purchaseSuccess : .purchaseFailed)
                 phase = hasFull ? .ready : .failed(L.t("The purchase could not be confirmed. Try Restore purchase.",
                                                        "No se pudo confirmar la compra. Prueba Restaurar compra."))
             case .pending:
-                // Ask to Buy: no outcome yet, so nothing is counted.
+                // Ask to Buy: no outcome yet, so nothing is counted until the request is approved.
+                UserDefaults.standard.set(true, forKey: Store.askedKey)
                 phase = hasFull ? .ready : .pending
             case .userCancelled:
                 Telemetry.record(.purchaseCancelled)
@@ -106,7 +138,9 @@ final class Store: ObservableObject {
             phase = .ready
         } catch {
             Telemetry.record(.purchaseFailed)
-            phase = .failed(error.localizedDescription)
+            // The system's own text for this is "Unable to Complete Request", which says nothing to do next.
+            phase = .failed(L.t("The payment did not go through. You can try again. If you were charged, tap Restore purchase.",
+                                "El pago no se completó. Puedes intentarlo de nuevo. Si se hizo el cargo, toca Restaurar compra."))
         }
     }
 
@@ -124,7 +158,7 @@ final class Store: ObservableObject {
         } catch {
             message = error.localizedDescription
         }
-        await refresh()
+        await refresh(asked: true)
         if hasFull && !ownedBefore { Telemetry.record(.restoreSuccess) }
         guard !hasFull, phase != .pending, phase != .loading else { return }
         phase = .failed(message ?? L.t("No earlier purchase was found.", "No se encontró ninguna compra anterior."))
