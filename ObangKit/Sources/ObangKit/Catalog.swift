@@ -12,6 +12,7 @@ public enum Catalog {
     static let tables: [Lang: Table] = [
         .es: Table(text: CatalogES.text, words: CatalogES.words),
         .ja: Table(text: CatalogJA.text, words: CatalogJA.words),
+        .pt: Table(text: CatalogPT.text, words: CatalogPT.words),
     ]
 
     /// The text for a key in a language, with `{0}`, `{1}` replaced by `args` in order.

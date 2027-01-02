@@ -13,6 +13,8 @@ public enum Lang: String, CaseIterable, Sendable {
     case en
     case es
     case ja
+    /// Brazilian Portuguese. A phone set to the Portuguese of Portugal also gets it.
+    case pt
 
     /// The two or three letters sent with the anonymous usage counts.
     public var code: String { rawValue }
@@ -23,6 +25,7 @@ public enum Lang: String, CaseIterable, Sendable {
         case .en: return .english
         case .es: return .spanish
         case .ja: return .japanese
+        case .pt: return .portuguese
         }
     }
 
@@ -49,4 +52,6 @@ public enum NameReading: String, CaseIterable, Sendable {
     case spanish
     /// The name is typed in kana or romaji and spelled from the kana; see NameSpelling+Japanese.swift.
     case japanese
+    /// Spelled by the Portuguese sound rules, in their Brazilian form; see NameSpelling+Portuguese.swift.
+    case portuguese
 }

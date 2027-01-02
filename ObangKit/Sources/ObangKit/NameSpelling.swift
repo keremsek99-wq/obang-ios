@@ -22,9 +22,9 @@ public enum NameSpelling {
         guard !key.isEmpty else { return nil }
         let steps = plan(for: reading)
         if let own = steps.readings[key] { return own }
-        if let usual = known[key] { return usual }
+        if steps.usesCheckedLists, let usual = known[key] { return usual }
         if steps.usesEnglishSoundList, let sounded = knownBySound[key] { return sounded }
-        let spelled = steps.rules(key)
+        let spelled = steps.rules(trimmed, key)
         return spelled.isEmpty ? nil : spelled
     }
 
@@ -39,19 +39,27 @@ public enum NameSpelling {
     /// sound rules (its own when its spelling is regular, as Spanish is; otherwise the plain letter rules).
     private struct ReadingPlan {
         let readings: [String: String]
+        /// The checked lists hold English and Spanish readings. A language whose own spelling says how a name
+        /// is read (Portuguese) goes by its rules instead.
+        var usesCheckedLists = true
         let usesEnglishSoundList: Bool
-        let rules: (String) -> String
+        /// The name as typed, and its letters a to z.
+        let rules: (String, String) -> String
     }
 
     private static func plan(for reading: NameReading) -> ReadingPlan {
         switch reading {
         case .english:
-            return ReadingPlan(readings: [:], usesEnglishSoundList: true, rules: { transliterate($0) })
+            return ReadingPlan(readings: [:], usesEnglishSoundList: true, rules: { _, key in transliterate(key) })
         case .spanish:
-            return ReadingPlan(readings: knownSpanish, usesEnglishSoundList: false, rules: { transliterateSpanish($0) })
+            return ReadingPlan(readings: knownSpanish, usesEnglishSoundList: false,
+                               rules: { _, key in transliterateSpanish(key) })
         case .japanese:
             // Only for Latin letters that are not romaji: a name from elsewhere, read as in English.
-            return ReadingPlan(readings: [:], usesEnglishSoundList: true, rules: { transliterate($0) })
+            return ReadingPlan(readings: [:], usesEnglishSoundList: true, rules: { _, key in transliterate(key) })
+        case .portuguese:
+            return ReadingPlan(readings: knownPortuguese, usesCheckedLists: false, usesEnglishSoundList: false,
+                               rules: { typed, _ in transliteratePortuguese(portugueseKey(typed)) })
         }
     }
 
@@ -77,6 +85,12 @@ public enum NameSpelling {
     private static let knownSpanish: [String: String] = {
         var map: [String: String] = [:]
         for pair in pairs(NameLists.spanishReadings) { map[pair.key] = pair.hangul }
+        return map
+    }()
+
+    private static let knownPortuguese: [String: String] = {
+        var map: [String: String] = [:]
+        for pair in pairs(NameLists.portugueseReadings) { map[pair.key] = pair.hangul }
         return map
     }()
 
