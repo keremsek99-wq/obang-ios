@@ -241,6 +241,35 @@ final class ObangKitTests: XCTestCase {
         XCTAssertEqual(NameSpelling.hangul(for: "Paula", spanish: true), "파울라")
     }
 
+    func testTheLanguageIsPickedAsThePhoneWould() {
+        XCTAssertEqual(Lang.pick(["es-MX", "en-US"]), .es)
+        XCTAssertEqual(Lang.pick(["en-GB", "es-ES"]), .en)
+        // The first preferred language the app is written in, not only the first in the list.
+        XCTAssertEqual(Lang.pick(["fr-FR", "es-419", "en"]), .es)
+        XCTAssertEqual(Lang.pick(["ja-JP"]), .en)
+        XCTAssertEqual(Lang.pick([]), .en)
+        // A language is matched by its own code, not by a word that starts the same way.
+        XCTAssertEqual(Lang.pick(["est"]), .en)
+        for lang in Lang.allCases {
+            XCTAssertEqual(Lang.pick([lang.rawValue]), lang)
+            // The usage counts take two or three lower-case letters.
+            XCTAssertTrue((2...3).contains(lang.code.count) && lang.code.allSatisfy { $0 >= "a" && $0 <= "z" })
+        }
+    }
+
+    func testANameIsReadInTheLanguageOfItsReader() {
+        XCTAssertEqual(Lang.en.nameReading, .english)
+        XCTAssertEqual(Lang.es.nameReading, .spanish)
+        XCTAssertEqual(NameSpelling.hangul(for: "David", reading: .english), "데이비드")
+        XCTAssertEqual(NameSpelling.hangul(for: "David", reading: .spanish), "다비드")
+        for reading in NameReading.allCases {
+            // Every way of reading shares the checked lists and accepts a name typed in Korean.
+            XCTAssertEqual(NameSpelling.hangul(for: "Sofia", reading: reading), "소피아")
+            XCTAssertEqual(NameSpelling.hangul(for: "민지", reading: reading), "민지")
+            XCTAssertNil(NameSpelling.hangul(for: "", reading: reading))
+        }
+    }
+
     func testTheLongListComesLastAndOnlyInEnglish() {
         // On the long list only.
         XCTAssertEqual(NameSpelling.hangul(for: "Kathleen"), "캐슬린")

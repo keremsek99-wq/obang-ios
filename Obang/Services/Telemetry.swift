@@ -63,7 +63,7 @@ enum Telemetry {
         return FunnelContext(
             version: version,
             region: Locale.current.region?.identifier,
-            language: L.isSpanish ? "es" : "en",
+            language: L.lang.code,
             env: distribution,
             day: FunnelDimensions.utcDay(Date())
         )

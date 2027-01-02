@@ -1,12 +1,11 @@
 import Foundation
 import ObangKit
 
-/// Interface text in English and Spanish, picked once from the phone's language.
+/// Interface text, in the language picked once from the phone's preferred languages.
 enum L {
-    static let isSpanish: Bool = {
-        let first = Locale.preferredLanguages.first ?? "en"
-        return first.lowercased().hasPrefix("es")
-    }()
+    static let lang: Lang = Lang.pick(Locale.preferredLanguages)
+
+    static var isSpanish: Bool { lang == .es }
 
     static func t(_ en: String, _ es: String) -> String { isSpanish ? es : en }
 
