@@ -4,7 +4,8 @@ import Foundation
 /// in their Brazilian form. Portuguese spelling says how a name is read, so rules come first and the checked
 /// lists (which hold English and Spanish readings) are not used: Pedro 페드루, Rafael 하파에우, Ricardo 히카르두.
 ///
-/// - A last e is 이 and a last o is 우: Felipe 펠리피, Paulo 파울루. An accent keeps the e: José 조제.
+/// - A last e is 이 and a last o is 우: Felipe 펠리피, Paulo 파울루. An accent keeps the e: José 조제. So does
+///   a last -es after p, b, m, f or v: Gomes 고메스, Alves 아우베스; elsewhere it is 이스: Fernandes 페르난지스.
 /// - d and t before i, and before that last e, are ㅈ and ㅊ: Diego 지에구, Vicente 비센치.
 /// - r at the start, rr, and r after n, l or s are ㅎ: Roberto 호베르투, Ferreira 페헤이라, Henrique 엔히키.
 /// - l before a consonant or at the end is 우: Silva 시우바, Gabriel 가브리에우. After u it stays ㄹ: Raul 하울.
@@ -115,8 +116,12 @@ extension NameSpelling {
         }
         /// An unstressed e or o at the end of the name, or before a last s.
         func weakFinal(_ k: Int) -> Bool {
-            guard let c = at(k), c == "e" || c == "o" else { return false }
-            return (k == n - 1 || (k == n - 2 && at(n - 1) == "s")) && hasVowelBefore(k)
+            guard let c = at(k), c == "e" || c == "o", hasVowelBefore(k) else { return false }
+            if k == n - 1 { return true }
+            guard k == n - 2, at(n - 1) == "s" else { return false }
+            // After p, b, m, f and v a last -es keeps its e: Lopes 로페스, Gomes 고메스, Neves 네베스.
+            if c == "e", let before = at(k - 1), "pbmfv".contains(before) { return false }
+            return true
         }
 
         var i = 0

@@ -318,6 +318,8 @@ final class ObangKitTests: XCTestCase {
         Raul=하울 Israel=이즈하에우 Yuri=유리 Thaís=타이스 Moisés=모이제스 Jesus=제주스 Cauã=카우앙 Gisele=지젤리
         Carvalho=카르발류 Cunha=쿠냐 Ferreira=페헤이라 Sousa=소자 Fernandes=페르난지스 Domingos=도밍구스
         Ângelo=안젤루 Léo=레우 Noah=노아 Kevin=케빙 Enzo=엔주 Victor=빅토르 Isaac=이자크 Guimarães=기마랑이스
+        Gomes=고메스 Lopes=로페스 Neves=네베스 Chaves=샤베스 Alves=아우베스 Gonçalves=곤사우베스 Esteves=이스테베스
+        Soares=소아리스 Mendes=멘지스 Dias=지아스 Marcos=마르쿠스
         """
         for pair in cases.split(whereSeparator: { $0 == " " || $0 == "\n" }) {
             let sides = pair.split(separator: "=")
