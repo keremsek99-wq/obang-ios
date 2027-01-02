@@ -18,69 +18,46 @@ public enum NameSpelling {
         guard !key.isEmpty else { return nil }
         if spanish, let usual = knownSpanish[key] { return usual }
         if let usual = known[key] { return usual }
-        let spelled = transliterate(key)
+        let spelled = spanish ? transliterateSpanish(key) : transliterate(key)
         return spelled.isEmpty ? nil : spelled
     }
 
-    /// First word only, lower case, accents removed, letters a to z.
+    /// First word only, lower case, accents removed, letters a to z. ñ becomes ny, which keeps its sound.
     static func normalize(_ raw: String) -> String {
-        let first = raw.split(whereSeparator: { $0 == " " || $0 == "-" }).first.map(String.init) ?? ""
+        let word = raw.split(whereSeparator: { $0 == " " || $0 == "-" }).first.map(String.init) ?? ""
+        let first = word.precomposedStringWithCanonicalMapping.lowercased().replacingOccurrences(of: "ñ", with: "ny")
         let folded = first.folding(options: [.diacriticInsensitive, .caseInsensitive],
                                    locale: Locale(identifier: "en_US_POSIX")).lowercased()
         return String(folded.filter { $0 >= "a" && $0 <= "z" }.prefix(maxLetters))
     }
 
-    // MARK: Usual spellings
+    // MARK: Lists
 
-    private static let known: [String: String] = table(usualSpellings)
-    private static let knownSpanish: [String: String] = table(spanishSpellings)
-
-    private static func table(_ pairs: String) -> [String: String] {
+    private static let known: [String: String] = {
         var map: [String: String] = [:]
-        for pair in pairs.split(whereSeparator: { $0 == " " || $0 == "\n" }) {
-            let sides = pair.split(separator: "=")
-            if sides.count == 2 { map[String(sides[0])] = String(sides[1]) }
+        for list in NameLists.base {
+            for pair in pairs(list) { map[pair.key] = pair.hangul }
         }
         return map
+    }()
+
+    private static let knownSpanish: [String: String] = {
+        var map: [String: String] = [:]
+        for pair in pairs(NameLists.spanishReadings) { map[pair.key] = pair.hangul }
+        return map
+    }()
+
+    /// The `name=한글` pairs of a list, in order.
+    static func pairs(_ list: String) -> [(key: String, hangul: String)] {
+        var out: [(key: String, hangul: String)] = []
+        for pair in list.split(whereSeparator: { $0 == " " || $0 == "\n" }) {
+            let sides = pair.split(separator: "=")
+            if sides.count == 2 { out.append((key: String(sides[0]), hangul: String(sides[1]))) }
+        }
+        return out
     }
 
-    /// Names that a Spanish speaker says differently from an English speaker, in their Spanish reading.
-    /// Used only when the app is shown in Spanish.
-    private static let spanishSpellings = """
-    david=다비드 julia=훌리아 laura=라우라 hugo=우고 oscar=오스카르 victor=빅토르 martin=마르틴 \
-    benjamin=벤하민 sebastian=세바스티안 angel=앙헬 jesus=헤수스 regina=레히나
-    """
-
-    private static let usualSpellings = """
-    sofia=소피아 sophia=소피아 maria=마리아 mary=메리 james=제임스 john=존 michael=마이클 david=데이비드 \
-    daniel=다니엘 emma=엠마 olivia=올리비아 emily=에밀리 sarah=사라 sara=사라 anna=안나 ana=아나 \
-    jessica=제시카 ashley=애슐리 jose=호세 juan=후안 carlos=카를로스 luis=루이스 miguel=미겔 \
-    alejandro=알레한드로 diego=디에고 camila=카밀라 valentina=발렌티나 isabella=이사벨라 isabel=이사벨 \
-    lucia=루시아 mateo=마테오 santiago=산티아고 sebastian=세바스찬 leo=레오 noah=노아 liam=리암 \
-    oliver=올리버 william=윌리엄 benjamin=벤자민 lucas=루카스 henry=헨리 alexander=알렉산더 ethan=이선 \
-    jacob=제이콥 mason=메이슨 logan=로건 jackson=잭슨 aiden=에이든 ella=엘라 ava=에이바 mia=미아 \
-    charlotte=샬럿 amelia=아멜리아 harper=하퍼 evelyn=에블린 abigail=애비게일 elizabeth=엘리자베스 \
-    grace=그레이스 chloe=클로이 zoe=조이 lily=릴리 hannah=한나 natalie=나탈리 victoria=빅토리아 \
-    julia=줄리아 laura=로라 linda=린다 jennifer=제니퍼 kevin=케빈 brian=브라이언 ryan=라이언 \
-    justin=저스틴 andrew=앤드류 joshua=조슈아 chris=크리스 christopher=크리스토퍼 matthew=매튜 \
-    anthony=앤서니 mark=마크 paul=폴 steven=스티븐 stephen=스티븐 peter=피터 tom=톰 thomas=토마스 \
-    george=조지 charles=찰스 robert=로버트 richard=리처드 joseph=조셉 eric=에릭 adam=아담 sam=샘 \
-    samuel=사무엘 max=맥스 alex=알렉스 ben=벤 nick=닉 jake=제이크 luke=루크 jack=잭 kate=케이트 \
-    amy=에이미 lisa=리사 nancy=낸시 karen=캐런 susan=수잔 helen=헬렌 alice=앨리스 lucy=루시 \
-    molly=몰리 ruby=루비 elena=엘레나 pablo=파블로 pedro=페드로 rafael=라파엘 fernando=페르난도 \
-    javier=하비에르 andres=안드레스 gabriel=가브리엘 gabriela=가브리엘라 daniela=다니엘라 \
-    mariana=마리아나 paula=파울라 carmen=카르멘 rosa=로사 ali=알리 aisha=아이샤 fatima=파티마 \
-    omar=오마르 mike=마이크 jane=제인 rose=로즈 dave=데이브 bob=밥 nina=니나 jenny=제니 tony=토니 \
-    andy=앤디 danny=대니 harry=해리 charlie=찰리 oscar=오스카 hugo=휴고 ivan=이반 victor=빅터 \
-    martin=마틴 marco=마르코 antonio=안토니오 manuel=마누엘 francisco=프란시스코 jorge=호르헤 \
-    ricardo=리카르도 eduardo=에두아르도 roberto=로베르토 sergio=세르히오 ximena=히메나 \
-    valeria=발레리아 natalia=나탈리아 andrea=안드레아 fernanda=페르난다 renata=레나타 \
-    emilia=에밀리아 martina=마르티나 julieta=훌리에타 antonella=안토넬라 luna=루나 clara=클라라 \
-    guadalupe=과달루페 alejandra=알레한드라 leonardo=레오나르도 emiliano=에밀리아노 veronica=베로니카 \
-    margarita=마르가리타 leticia=레티시아 juana=후아나
-    """
-
-    // MARK: Spelling by sound
+    // MARK: Spelling by sound, English
 
     private struct Unit {
         var jamo: Character
@@ -318,6 +295,207 @@ public enum NameSpelling {
 
         let composed = blocks.prefix(maxBlocks).compactMap {
             Syllable.compose(Syllable.Parts(initial: $0.initial, medial: $0.medial, batchim: $0.batchim))
+        }
+        return String(composed)
+    }
+
+    // MARK: Spelling by sound, Spanish
+
+    private enum SpanishKind {
+        case plain, nasalN, nasalM, liquidL, liquidR, hardK, hardG, softG, stopP, ex, che
+    }
+
+    private struct SpanishUnit {
+        var jamo: Character
+        var isVowel = false
+        var kind: SpanishKind = .plain
+    }
+
+    private struct SpanishBlock {
+        var initial: Character
+        var medial: Character
+        var batchim: Character?
+    }
+
+    /// Spanish is written the way it is said, so a name can be spelled letter by letter with the Korean
+    /// loanword rules for Spanish: j and soft g are ㅎ, h is silent, c and z before e or i are ㅅ, ll is a y,
+    /// an r or s that no vowel follows takes ㅡ (카를로스), n, m and l close the block before them (페르난도).
+    static func transliterateSpanish(_ key: String) -> String {
+        var text = key
+        for pair in [("ck", "k"), ("th", "t"), ("ph", "f")] {
+            text = text.replacingOccurrences(of: pair.0, with: pair.1)
+        }
+        // A doubled letter is said once. ll is its own sound, and nn closes one block and opens the next.
+        var s: [Character] = []
+        for c in text {
+            if let last = s.last, last == c, c != "l", c != "n" { continue }
+            s.append(c)
+        }
+
+        func letter(_ index: Int) -> Character? { index < s.count ? s[index] : nil }
+        func isVowel(_ index: Int) -> Bool {
+            guard let c = letter(index) else { return false }
+            return "aeiou".contains(c)
+        }
+
+        var units: [SpanishUnit] = []
+        var glideY = false
+        var glideW = false
+        var i = 0
+        while i < s.count {
+            let c = s[i]
+            let next = letter(i + 1)
+            let after = letter(i + 2)
+
+            if "aeiou".contains(c) {
+                var v = plainVowel(c)
+                if glideY { v = withY(v) }
+                if glideW { v = withW(v) }
+                glideY = false
+                glideW = false
+                units.append(SpanishUnit(jamo: v, isVowel: true))
+                i += 1
+                continue
+            }
+
+            switch c {
+            case "h":
+                i += 1
+            case "c":
+                if next == "h" {
+                    units.append(SpanishUnit(jamo: "ㅊ", kind: .che))
+                    i += 2
+                } else if next == "e" || next == "i" || next == "y" {
+                    units.append(SpanishUnit(jamo: "ㅅ"))
+                    i += 1
+                } else {
+                    units.append(SpanishUnit(jamo: "ㅋ", kind: .hardK))
+                    i += 1
+                }
+            case "q":
+                units.append(SpanishUnit(jamo: "ㅋ", kind: .hardK))
+                i += next == "u" ? 2 : 1
+            case "g":
+                if next == "e" || next == "i" {
+                    units.append(SpanishUnit(jamo: "ㅎ", kind: .softG))
+                    i += 1
+                } else if next == "u", after == "e" || after == "i" {
+                    // gue, gui: the u is not said.
+                    units.append(SpanishUnit(jamo: "ㄱ", kind: .hardG))
+                    i += 2
+                } else if next == "u", after == "a" || after == "o" {
+                    // gua, guo: the u glides into the vowel (과달루페).
+                    units.append(SpanishUnit(jamo: "ㄱ", kind: .hardG))
+                    glideW = true
+                    i += 2
+                } else {
+                    units.append(SpanishUnit(jamo: "ㄱ", kind: .hardG))
+                    i += 1
+                }
+            case "l":
+                if next == "l", isVowel(i + 2) {
+                    glideY = true
+                    i += 2
+                } else {
+                    units.append(SpanishUnit(jamo: "ㄹ", kind: .liquidL))
+                    i += 1
+                }
+            case "y":
+                if isVowel(i + 1) { glideY = true } else { units.append(SpanishUnit(jamo: "ㅣ", isVowel: true)) }
+                i += 1
+            case "w":
+                if isVowel(i + 1) { glideW = true } else { units.append(SpanishUnit(jamo: "ㅜ", isVowel: true)) }
+                i += 1
+            case "x":
+                // At the start it is an s; inside a name it is k and s (알렉시스).
+                units.append(SpanishUnit(jamo: "ㅅ", kind: i == 0 ? .plain : .ex))
+                i += 1
+            case "n":
+                units.append(SpanishUnit(jamo: "ㄴ", kind: .nasalN))
+                i += 1
+            case "m":
+                units.append(SpanishUnit(jamo: "ㅁ", kind: .nasalM))
+                i += 1
+            case "r":
+                units.append(SpanishUnit(jamo: "ㄹ", kind: .liquidR))
+                i += 1
+            case "k":
+                units.append(SpanishUnit(jamo: "ㅋ", kind: .hardK))
+                i += 1
+            case "p":
+                units.append(SpanishUnit(jamo: "ㅍ", kind: .stopP))
+                i += 1
+            case "b", "v":
+                units.append(SpanishUnit(jamo: "ㅂ"))
+                i += 1
+            case "d":
+                units.append(SpanishUnit(jamo: "ㄷ"))
+                i += 1
+            case "f":
+                units.append(SpanishUnit(jamo: "ㅍ"))
+                i += 1
+            case "t":
+                units.append(SpanishUnit(jamo: "ㅌ"))
+                i += 1
+            case "s", "z":
+                units.append(SpanishUnit(jamo: "ㅅ"))
+                i += 1
+            case "j":
+                units.append(SpanishUnit(jamo: "ㅎ"))
+                i += 1
+            default:
+                i += 1
+            }
+        }
+
+        var blocks: [SpanishBlock] = []
+        var onset: Character?
+        for index in units.indices {
+            let unit = units[index]
+            let following: SpanishUnit? = index + 1 < units.count ? units[index + 1] : nil
+            let open = blocks.last.map { $0.batchim == nil } ?? false
+
+            if unit.isVowel {
+                blocks.append(SpanishBlock(initial: onset ?? "ㅇ", medial: unit.jamo, batchim: nil))
+                onset = nil
+                continue
+            }
+
+            if let following, following.isVowel {
+                // l between vowels is written twice (알레한드로); x leaves its k under the block before it.
+                if open, unit.kind == .liquidL { blocks[blocks.count - 1].batchim = "ㄹ" }
+                if open, unit.kind == .ex { blocks[blocks.count - 1].batchim = "ㄱ" }
+                onset = unit.jamo
+                continue
+            }
+
+            // No vowel follows: the letter closes the block before it, or takes ㅡ.
+            let beforeLiquid = following.map { $0.kind == .liquidL || $0.kind == .liquidR } ?? false
+            let isLast = index == units.count - 1
+            switch unit.kind {
+            case .nasalN where open:
+                let velar = following.map { $0.kind == .hardK || $0.kind == .hardG || $0.kind == .softG } ?? false
+                blocks[blocks.count - 1].batchim = velar ? "ㅇ" : "ㄴ"
+            case .nasalM where open:
+                blocks[blocks.count - 1].batchim = "ㅁ"
+            case .liquidL where open:
+                blocks[blocks.count - 1].batchim = "ㄹ"
+            case .hardK where open && !isLast && !beforeLiquid:
+                blocks[blocks.count - 1].batchim = "ㄱ"
+            case .stopP where open && !isLast && !beforeLiquid:
+                blocks[blocks.count - 1].batchim = "ㅂ"
+            case .ex:
+                if open { blocks[blocks.count - 1].batchim = "ㄱ" }
+                blocks.append(SpanishBlock(initial: "ㅅ", medial: "ㅡ", batchim: nil))
+            case .che:
+                blocks.append(SpanishBlock(initial: "ㅊ", medial: "ㅣ", batchim: nil))
+            default:
+                blocks.append(SpanishBlock(initial: unit.jamo, medial: "ㅡ", batchim: nil))
+            }
+        }
+
+        let composed = blocks.prefix(maxBlocks).compactMap { block in
+            Syllable.compose(Syllable.Parts(initial: block.initial, medial: block.medial, batchim: block.batchim))
         }
         return String(composed)
     }

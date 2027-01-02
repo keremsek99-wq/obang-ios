@@ -172,38 +172,83 @@ final class ObangKitTests: XCTestCase {
         }
     }
 
-    /// Not a check of correctness: prints how the sound rules spell names that are not on the list,
-    /// so the output can be read in the CI log and reviewed by a person.
-    func testPrintsRuleSpellingsForReview() {
-        let names = ["aaron", "adrian", "alan", "albert", "amanda", "angela", "arthur", "barbara", "bella", "brandon",
-                     "bruno", "carla", "cesar", "claire", "cristina", "dylan", "edgar", "elias", "erika", "esteban",
-                     "felipe", "frank", "gloria", "hector", "ian", "irene", "isaac", "ivy", "jasmine", "jason",
-                     "joel", "jonathan", "karla", "kyle", "lorena", "megan", "monica", "nathan", "nicole", "nora",
-                     "olga", "owen", "patricia", "rachel", "ramon", "raul", "rebecca", "rodrigo", "ruth", "salma",
-                     "sandra", "scott", "sean", "silvia", "simon", "stella", "teresa", "tyler", "vanessa", "walter",
-                     "wendy", "xavier", "yolanda", "zachary"]
-        for name in names {
-            let spelled = NameSpelling.hangul(for: name) ?? ""
-            print("REVIEW-NAME \(name)=\(spelled)")
-            XCTAssertFalse(spelled.isEmpty, name)
-            XCTAssertTrue(spelled.allSatisfy { Syllable.isBlock($0) }, "\(name) gave \(spelled)")
-            XCTAssertLessThanOrEqual(spelled.count, NameSpelling.maxBlocks)
+    func testNameListsAreWellFormed() {
+        var seen: Set<String> = []
+        var count = 0
+        for list in NameLists.base + [NameLists.spanishReadings] {
+            let isBase = list != NameLists.spanishReadings
+            for pair in NameSpelling.pairs(list) {
+                count += 1
+                XCTAssertTrue(pair.key.allSatisfy { $0 >= "a" && $0 <= "z" }, pair.key)
+                XCTAssertLessThanOrEqual(pair.key.count, NameSpelling.maxLetters, pair.key)
+                XCTAssertFalse(pair.hangul.isEmpty, pair.key)
+                XCTAssertTrue(pair.hangul.allSatisfy { Syllable.isBlock($0) }, "\(pair.key)=\(pair.hangul)")
+                XCTAssertLessThanOrEqual(pair.hangul.count, NameSpelling.maxBlocks, pair.key)
+                // A name is on one list only, so no spelling silently replaces another.
+                if isBase { XCTAssertTrue(seen.insert(pair.key).inserted, "twice: \(pair.key)") }
+            }
+        }
+        XCTAssertGreaterThan(count, 800)
+        // A Spanish reading is only worth listing when it differs from the spelling used in English.
+        for pair in NameSpelling.pairs(NameLists.spanishReadings) {
+            XCTAssertTrue(seen.contains(pair.key), "no English entry for \(pair.key)")
+            XCTAssertNotEqual(NameSpelling.hangul(for: pair.key), pair.hangul, pair.key)
+            XCTAssertEqual(NameSpelling.hangul(for: pair.key, spanish: true), pair.hangul, pair.key)
         }
     }
 
-    func testNamesSpelledBySound() {
-        XCTAssertEqual(NameSpelling.transliterate("mina"), "미나")
-        XCTAssertEqual(NameSpelling.transliterate("ken"), "켄")
-        XCTAssertEqual(NameSpelling.transliterate("lola"), "롤라")
-        XCTAssertEqual(NameSpelling.transliterate("nora"), "노라")
-        XCTAssertEqual(NameSpelling.transliterate("tomi"), "토미")
-        XCTAssertEqual(NameSpelling.transliterate("nate"), "네이트")
-        XCTAssertEqual(NameSpelling.transliterate("kirk"), "커크")
-        XCTAssertEqual(NameSpelling.transliterate("yara"), "야라")
-        for name in ["zoltan", "xiomara", "wojciech", "qq", "rhys", "bjorn", "ng"] {
-            let spelled = NameSpelling.hangul(for: name) ?? ""
-            XCTAssertTrue(spelled.allSatisfy { Syllable.isBlock($0) }, "\(name) gave \(spelled)")
-            XCTAssertLessThanOrEqual(spelled.count, NameSpelling.maxBlocks)
+    /// The Spanish rules and the Spanish lists were written separately. Where they disagree, one is wrong,
+    /// apart from names that are not spelled the Spanish way.
+    func testSpanishRulesAgreeWithTheSpanishLists() {
+        let notSpanishSpelling: Set<String> = ["christian", "xavier", "brian", "christopher"]
+        for list in [NameLists.spanishOrigin, NameLists.spanishReadings] {
+            for pair in NameSpelling.pairs(list) where !notSpanishSpelling.contains(pair.key) {
+                XCTAssertEqual(NameSpelling.transliterateSpanish(pair.key), pair.hangul, pair.key)
+            }
+        }
+    }
+
+    func testSpanishNamesSpelledBySound() {
+        XCTAssertEqual(NameSpelling.transliterateSpanish("guillermo"), "기예르모")
+        XCTAssertEqual(NameSpelling.transliterateSpanish("guadalupe"), "과달루페")
+        XCTAssertEqual(NameSpelling.transliterateSpanish("hector"), "엑토르")
+        XCTAssertEqual(NameSpelling.transliterateSpanish("concepcion"), "콘셉시온")
+        XCTAssertEqual(NameSpelling.transliterateSpanish("maximiliano"), "막시밀리아노")
+        XCTAssertEqual(NameSpelling.transliterateSpanish("angelica"), "앙헬리카")
+        XCTAssertEqual(NameSpelling.transliterateSpanish("isaac"), "이사크")
+        XCTAssertEqual(NameSpelling.transliterateSpanish("abraham"), "아브라암")
+        // Names on no list, spelled by the rules when the app is in Spanish.
+        XCTAssertEqual(NameSpelling.hangul(for: "Horacio", spanish: true), "오라시오")
+        XCTAssertEqual(NameSpelling.hangul(for: "Rigoberto", spanish: true), "리고베르토")
+        XCTAssertEqual(NameSpelling.hangul(for: "Begoña", spanish: true), "베고냐")
+        XCTAssertEqual(NameSpelling.hangul(for: "Núñez", spanish: true), "누녜스")
+        // An English name keeps its list spelling in Spanish unless a Spanish reading is listed.
+        XCTAssertEqual(NameSpelling.hangul(for: "Kevin", spanish: true), "케빈")
+        XCTAssertEqual(NameSpelling.hangul(for: "Jennifer", spanish: true), "제니퍼")
+        XCTAssertEqual(NameSpelling.hangul(for: "Paula"), "폴라")
+        XCTAssertEqual(NameSpelling.hangul(for: "Paula", spanish: true), "파울라")
+    }
+
+    /// Not a check of correctness: prints how the sound rules spell names that are on no list, in both
+    /// languages, so the output can be read in the CI log and reviewed by a person.
+    func testPrintsRuleSpellingsForReview() {
+        let english = ["ainsley", "beau", "bodhi", "briar", "callum", "cedric", "clyde", "daphne", "darren",
+                       "desmond", "edith", "emmett", "enzo", "ezekiel", "fern", "gideon", "greta", "gus", "hattie",
+                       "imogen", "jasper", "juniper", "knox", "lachlan", "leland", "mabel", "maeve", "magnus", "milo",
+                       "nadine", "nico", "odette", "ophelia", "otis", "percy", "reid", "rhett", "rory", "selena",
+                       "thea", "tobias", "ursula", "wilbur", "winston", "zane", "zelda"]
+        let spanish = ["adan", "anahi", "aldo", "baltazar", "camilo", "citlali", "dayana", "eloy", "fausto", "genaro",
+                       "heriberto", "horacio", "itzel", "jacinto", "lazaro", "lisandro", "macario", "nayeli", "nicanor",
+                       "pascual", "refugio", "reynaldo", "rigoberto", "rosendo", "socorro", "tadeo", "ubaldo",
+                       "wenceslao", "xochitl", "yahir", "yaretzi", "zacarias"]
+        for (tag, names, inSpanish) in [("EN", english, false), ("ES", spanish, true)] {
+            for name in names {
+                let spelled = NameSpelling.hangul(for: name, spanish: inSpanish) ?? ""
+                print("REVIEW-NAME-\(tag) \(name)=\(spelled)")
+                XCTAssertFalse(spelled.isEmpty, name)
+                XCTAssertTrue(spelled.allSatisfy { Syllable.isBlock($0) }, "\(name) gave \(spelled)")
+                XCTAssertLessThanOrEqual(spelled.count, NameSpelling.maxBlocks)
+            }
         }
     }
 
