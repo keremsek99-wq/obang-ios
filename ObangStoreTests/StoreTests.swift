@@ -75,7 +75,7 @@ final class StoreTests: XCTestCase {
         guard case .failed(let message) = store.phase else {
             return XCTFail("expected a failure, the phase is \(store.phase)")
         }
-        print("E2E-NOTE a failed payment says: \(message)")
+        XCTAssertEqual(message, "The payment did not go through. You can try again. If you were charged, tap Restore purchase.")
         XCTAssertTrue(store.canBuy, "the learner should be able to try again")
     }
 

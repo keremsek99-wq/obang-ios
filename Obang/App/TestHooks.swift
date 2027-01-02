@@ -9,6 +9,7 @@ import ObangKit
 ///     -obangTestSeedName Emma    the name for the seed
 ///     -obangTestLabel name       written into the capture file, to tell the launches apart
 ///     -obangFunnelCapture YES    write the usage counts to a file instead of sending them
+///     -obangTestManualRestore YES  do not look for a purchase on its own; only Restore finds one (Store.swift)
 ///
 /// The capture file is Library/Caches/funnel-capture.jsonl in the app's container: one line for each batch that
 /// would have been posted, in the order it would have been sent, and one `{"note": ...}` line per launch.

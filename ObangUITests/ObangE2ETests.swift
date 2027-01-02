@@ -153,9 +153,10 @@ final class ObangE2ETests: XCTestCase {
         openTheOfferFromTheMap()
         waitFor(priceButton(), "the offer")
         priceButton().tap()
-        waitUntilGone(app.staticTexts["One-time purchase. No subscription."], "the usual line, after the payment failed")
+        waitFor(app.staticTexts["The payment did not go through. You can try again. If you were charged, tap Restore purchase."],
+                "the line that says the payment did not go through")
         XCTAssertTrue(priceButton().exists, "the offer should still be there")
-        attachTexts("payment-failed")
+        XCTAssertTrue(priceButton().isEnabled, "another try should be possible")
         shot("30-payment-failed")
 
         app.buttons["Back to the map"].tap()
@@ -178,9 +179,32 @@ final class ObangE2ETests: XCTestCase {
         shot("41-ask-to-buy-approved")
     }
 
+    /// The app normally finds a purchase by itself when it starts, so Restore has nothing left to do. Here it
+    /// is told not to look (`-obangTestManualRestore`), as on a phone that has not heard of the purchase yet:
+    /// the app is locked, and the Restore button is what opens it.
+    func test08RestoreUnlocksALockedApp() throws {
+        // Bought earlier, on this store account, outside this install.
+        try session.buyProduct(productIdentifier: "com.keremsekerci.obang.full")
+        launch("restore-button", seedDays: 2, extra: ["-obangTestManualRestore", "YES"])
+        openTheOfferFromTheMap()
+        waitFor(priceButton(), "the offer, still locked")
+        shot("60-locked-before-restore")
+
+        app.buttons["Restore purchase"].tap()
+        waitUntilGone(app.buttons["Restore purchase"], "the offer, after Restore")
+        waitFor(app.buttons["Close"], "day 3, after Restore")
+        shot("61-restored-day-3-opens")
+
+        app.buttons["Close"].tap()
+        waitFor(button(startingWith: "Day 3"), "the map with day 3 open")
+        app.buttons["Settings"].tap()
+        waitFor(app.staticTexts["Everything is unlocked."], "Settings after Restore")
+        shot("62-restored-settings")
+    }
+
     /// The payment sheet belongs to the system, not to the app. The test taps its Cancel when it can reach it,
     /// and is skipped, with a picture of what was on screen, when it cannot.
-    func test07CancellingThePaymentLeavesTheOfferOpen() throws {
+    func test09CancellingThePaymentLeavesTheOfferOpen() throws {
         session.disableDialogs = false
         launch("payment-cancelled", seedDays: 2)
         openTheOfferFromTheMap()
@@ -220,9 +244,9 @@ final class ObangE2ETests: XCTestCase {
 
     // MARK: Helpers
 
-    private func launch(_ label: String, seedDays: Int = 0) {
+    private func launch(_ label: String, seedDays: Int = 0, extra: [String] = []) {
         var arguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US",
-                         "-obangFunnelCapture", "YES", "-obangTestReset", "YES", "-obangTestLabel", label]
+                         "-obangFunnelCapture", "YES", "-obangTestReset", "YES", "-obangTestLabel", label] + extra
         if seedDays > 0 {
             arguments += ["-obangTestSeedDays", "\(seedDays)", "-obangTestSeedName", "Emma"]
         }

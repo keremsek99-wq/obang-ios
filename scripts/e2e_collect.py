@@ -5,6 +5,7 @@
 
 - Screenshots and text attachments get the names the tests gave them (the export names them by id).
 - The usage counts the app would have posted are listed in order, one line per count.
+- The counts each test should leave are checked; a missing one fails the run.
 """
 import json
 import os
@@ -71,6 +72,54 @@ def list_counts(capture, out):
     return text
 
 
+# What each launch must have counted, in this order (other counts may come between).
+EXPECTED = {
+    "first-launch": ["first_launch", "app_open", "name_entered", "lesson_step"],
+    "purchase": ["free_limit_reached", "paywall_shown", "buy_tapped", "purchase_success"],
+    "restore-before": ["paywall_shown", "restore_tapped", "buy_tapped", "purchase_success"],
+    "payment-fails": ["paywall_shown", "buy_tapped", "purchase_failed", "paywall_closed"],
+    # An approved Ask to Buy request is this phone's purchase.
+    "ask-to-buy": ["paywall_shown", "buy_tapped", "purchase_success"],
+    # A locked app opened by the Restore button.
+    "restore-button": ["paywall_shown", "restore_tapped", "restore_success"],
+}
+# What a launch must not have counted.
+FORBIDDEN = {
+    "restore-button": ["purchase_success"],
+    "restore-after": ["purchase_success", "restore_success"],
+    "payment-fails": ["purchase_success"],
+}
+
+
+def check_counts(capture):
+    launches, current = {}, None
+    for raw in open(capture, encoding="utf-8"):
+        try:
+            entry = json.loads(raw)
+        except ValueError:
+            continue
+        if "note" in entry:
+            current = entry.get("test", "")
+            launches[current] = []
+        elif current is not None:
+            launches[current] += [event.get("name", "") for event in entry.get("events", [])]
+    problems = []
+    for label, wanted in EXPECTED.items():
+        if label not in launches:
+            problems.append(f"{label}: this launch is not in the capture")
+            continue
+        rest = iter(launches[label])
+        for name in wanted:
+            if name not in rest:
+                problems.append(f"{label}: expected {' > '.join(wanted)}, counted {' > '.join(launches[label])}")
+                break
+    for label, unwanted in FORBIDDEN.items():
+        for name in unwanted:
+            if name in launches.get(label, []):
+                problems.append(f"{label}: should not have counted {name}")
+    return problems
+
+
 def main():
     raw, capture, out = sys.argv[1], sys.argv[2], sys.argv[3]
     os.makedirs(out, exist_ok=True)
@@ -79,6 +128,12 @@ def main():
         shutil.copyfile(capture, os.path.join(out, "funnel-capture.jsonl"))
         print("USAGE COUNTS, IN THE ORDER THE APP WOULD HAVE POSTED THEM (nothing was posted)")
         print(list_counts(capture, out))
+        problems = check_counts(capture)
+        for problem in problems:
+            print("COUNT PROBLEM", problem)
+        if problems:
+            sys.exit(1)
+        print("the counts of every launch are as expected")
     else:
         print("no funnel capture file")
 
