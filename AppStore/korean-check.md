@@ -178,6 +178,34 @@ Known limits:
   (Emma, Lisa) is spelled by the lists, as in English.
 - A foreign name typed in katakana gets the spelling of its katakana: マイケル 마이케루.
 
+## Portuguese names (for the Brazilian Portuguese interface, not in 1.0)
+
+A reader of Portuguese gets the Korean loanword rules for Portuguese in their Brazilian form
+(`NameSpelling+Portuguese.swift`). Portuguese spelling says how a name is read, so the rules come first and the
+checked lists, which hold English and Spanish readings of the same letters, are not used: Pedro is 페드루 here,
+페드로 for a reader of Spanish.
+
+- A last e is 이 and a last o is 우 (Felipe 펠리피, Paulo 파울루); an accent keeps the e (José 조제).
+- d and t before i and before that last e are ㅈ and ㅊ (Diego 지에구, Vicente 비센치).
+- r at the start, rr, and r after n, l or s are ㅎ (Roberto 호베르투, Ferreira 페헤이라, Henrique 엔히키).
+- l before a consonant or at the end is 우 (Silva 시우바, Gabriel 가브리에우); after u it stays ㄹ (Raul 하울).
+- A last m or n is a final ㅇ (Joaquim 조아킹, Robson 호브송); ão is 앙. s between vowels is ㅈ (Isabela 이자벨라).
+
+Checked by the author: 184 names in the script the rules were first written in
+(`scripts/names/portuguese_rules.py`), 108 of them again in the Swift tests. The expected spellings are a reading
+of the rules from memory, not a published list, and **the bot has not read them yet**. Points the author is least
+sure of: a last -es as 이스 (Gomes 고미스), s before a voiced consonant as 즈 (Israel 이즈하에우, Yasmin 야즈밍),
+and João, which the rules give as 조앙 and a short list corrects to the usual 주앙.
+
+Known limits:
+- These are the rule forms for Brazil. Korean usage differs for some famous names (Ronaldo is 호나우두 by the
+  rule for Brazil; the Portuguese player is written 호날두).
+- A name typed without its accent loses it: Caue gives 카우이. A short list (`portugueseReadings`) holds the
+  common cases (Jose, Andre, Joao).
+- English names common in Brazil are spelled as Brazilians say them, which is the point (William 윌리앙,
+  Robson 호브송), but the rules do not know every such name (Bryan, Michael).
+- A phone set to the Portuguese of Portugal gets the same text and the same Brazilian rules.
+
 ## Sources of the long list
 
 - Pronunciations: the CMU Pronouncing Dictionary (Carnegie Mellon University, BSD-style licence), through the

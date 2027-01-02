@@ -213,5 +213,12 @@ public enum NameLists {
     """
 
     /// Every list that is used in both languages.
+    /// For a reader of Portuguese: names the Portuguese rules cannot spell from the letters alone, mostly
+    /// because the accent that keeps a last e is often left out (Jose, Andre). Keys are without accents.
+    static let portugueseReadings = """
+    joao=주앙 jose=조제 andre=안드레 ze=제 pele=펠레 kaue=카우에 caue=카우에 ines=이네스 moises=모이제스 tome=토메
+    noe=노에 rene=헤네 zoe=조에 chloe=클로에 salome=살로메 barnabe=바르나베 josue=조주에 tais=타이스 thais=타이스
+    """
+
     static let base = [usual, english, spanishOrigin]
 }

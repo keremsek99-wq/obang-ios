@@ -250,6 +250,8 @@ final class ObangKitTests: XCTestCase {
         // The first preferred language the app is written in, not only the first in the list.
         XCTAssertEqual(Lang.pick(["fr-FR", "es-419", "en"]), .es)
         XCTAssertEqual(Lang.pick(["ja-JP", "en-US"]), .ja)
+        XCTAssertEqual(Lang.pick(["pt-BR", "en"]), .pt)
+        XCTAssertEqual(Lang.pick(["pt-PT"]), .pt)
         XCTAssertEqual(Lang.pick(["de-DE"]), .en)
         XCTAssertEqual(Lang.pick([]), .en)
         // A language is matched by its own code, not by a word that starts the same way.
@@ -296,6 +298,47 @@ final class ObangKitTests: XCTestCase {
         XCTAssertEqual(NameSpelling.hangul(for: "はると たなか", reading: .japanese), "하루토")
     }
 
+    /// The Korean loanword rules for Portuguese, in their Brazilian form. The same cases pass in
+    /// scripts/names/portuguese_rules.py, where the rules were first written.
+    func testAPortugueseNameIsSpelledByItsOwnRules() {
+        let cases = """
+        Pedro=페드루 Paulo=파울루 Gabriel=가브리에우 Rafael=하파에우 Miguel=미게우 Lucas=루카스 Matheus=마테우스
+        Guilherme=길례르미 Felipe=펠리피 Gustavo=구스타부 Rodrigo=호드리구 Bruno=브루누 Thiago=치아구 Tiago=치아구
+        Leonardo=레오나르두 Eduardo=에두아르두 Vinícius=비니시우스 Henrique=엔히키 Caio=카이우 Diego=지에구
+        Daniel=다니에우 Marcelo=마르셀루 André=안드레 Luiz=루이스 Carlos=카를루스 Fernando=페르난두 Ricardo=히카르두
+        Roberto=호베르투 Maria=마리아 Ana=아나 Júlia=줄리아 Beatriz=베아트리스 Larissa=라리사 Camila=카밀라
+        Letícia=레치시아 Mariana=마리아나 Gabriela=가브리엘라 Amanda=아만다 Fernanda=페르난다 Patrícia=파트리시아
+        Aline=알리니 Jéssica=제시카 Vitória=비토리아 Isabela=이자벨라 Alice=알리시 Helena=엘레나 Valentina=발렌치나
+        Sophia=소피아 Laura=라우라 Heloísa=엘로이자 Luiza=루이자 Cecília=세실리아 Giovanna=지오바나 Raquel=하케우
+        Renata=헤나타 Rosa=호자 Sérgio=세르지우 Jorge=조르지 José=조제 Joaquim=조아킹 Antônio=안토니우
+        Francisco=프란시스쿠 Marcos=마르쿠스 Arthur=아르투르 Davi=다비 Bernardo=베르나르두 Heitor=에이토르
+        Samuel=사무에우 Neymar=네이마르 Pelé=펠레 Ronaldinho=호나우지뉴 Ronaldo=호나우두 Romário=호마리우
+        Sócrates=소크라치스 Garrincha=가힌샤 Silva=시우바 Santos=산투스 Xavier=샤비에르 Alexandre=알레샨드리
+        Vicente=비센치 Robson=호브송 William=윌리앙 Cláudia=클라우지아 Carla=카를라 Tatiana=타치아나 Ester=이스테르
+        Raul=하울 Israel=이즈하에우 Yuri=유리 Thaís=타이스 Moisés=모이제스 Jesus=제주스 Cauã=카우앙 Gisele=지젤리
+        Carvalho=카르발류 Cunha=쿠냐 Ferreira=페헤이라 Sousa=소자 Fernandes=페르난지스 Domingos=도밍구스
+        Ângelo=안젤루 Léo=레우 Noah=노아 Kevin=케빙 Enzo=엔주 Victor=빅토르 Isaac=이자크 Guimarães=기마랑이스
+        """
+        for pair in cases.split(whereSeparator: { $0 == " " || $0 == "\n" }) {
+            let sides = pair.split(separator: "=")
+            XCTAssertEqual(NameSpelling.hangul(for: String(sides[0]), reading: .portuguese), String(sides[1]), String(pair))
+        }
+        // The accent that keeps a last e is often left out; these names are listed.
+        XCTAssertEqual(NameSpelling.hangul(for: "Jose", reading: .portuguese), "조제")
+        XCTAssertEqual(NameSpelling.hangul(for: "Andre", reading: .portuguese), "안드레")
+        XCTAssertEqual(NameSpelling.hangul(for: "João", reading: .portuguese), "주앙")
+        XCTAssertEqual(NameSpelling.hangul(for: "Joao", reading: .portuguese), "주앙")
+        // The checked lists hold other languages' readings of the same letters, and are not used here.
+        XCTAssertEqual(NameSpelling.hangul(for: "Pedro", reading: .spanish), "페드로")
+        XCTAssertEqual(NameSpelling.hangul(for: "Daniel", reading: .english), "다니엘")
+        for pair in NameSpelling.pairs(NameLists.portugueseReadings) {
+            XCTAssertTrue(pair.key.allSatisfy { $0 >= "a" && $0 <= "z" }, pair.key)
+            XCTAssertTrue(pair.hangul.allSatisfy { Syllable.isBlock($0) }, pair.key)
+            XCTAssertLessThanOrEqual(pair.hangul.count, NameSpelling.maxBlocks, pair.key)
+            XCTAssertEqual(NameSpelling.hangul(for: pair.key, reading: .portuguese), pair.hangul, pair.key)
+        }
+    }
+
     func testTextIsLookedUpByItsEnglishForm() {
         XCTAssertEqual(Catalog.text("One stroke", in: .en), "One stroke")
         XCTAssertEqual(Catalog.text("One stroke", in: .es), "Un trazo")
@@ -331,10 +374,11 @@ final class ObangKitTests: XCTestCase {
         XCTAssertEqual(Lang.en.nameReading, .english)
         XCTAssertEqual(Lang.es.nameReading, .spanish)
         XCTAssertEqual(Lang.ja.nameReading, .japanese)
+        XCTAssertEqual(Lang.pt.nameReading, .portuguese)
         XCTAssertEqual(NameSpelling.hangul(for: "David", reading: .english), "데이비드")
         XCTAssertEqual(NameSpelling.hangul(for: "David", reading: .spanish), "다비드")
         for reading in NameReading.allCases {
-            // Every way of reading shares the checked lists and accepts a name typed in Korean.
+            // Every way of reading spells this name the same and accepts a name typed in Korean.
             XCTAssertEqual(NameSpelling.hangul(for: "Sofia", reading: reading), "소피아")
             XCTAssertEqual(NameSpelling.hangul(for: "민지", reading: reading), "민지")
             XCTAssertNil(NameSpelling.hangul(for: "", reading: reading))

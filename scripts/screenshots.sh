@@ -22,6 +22,7 @@ shoot() {
   case "$lang" in
     es) locale=es_MX ;;
     ja) locale=ja_JP ;;
+    pt) locale=pt_BR ;;
   esac
   xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
   xcrun simctl launch "$UDID" "$BUNDLE" \
@@ -32,7 +33,7 @@ shoot() {
   echo "$name"
 }
 
-for LANG in ${LANGS:-en es ja}; do
+for LANG in ${LANGS:-en es ja pt}; do
   shoot "$LANG" name 0 "${LANG}-01-name"
   shoot "$LANG" seal 0 "${LANG}-02-seal"
   shoot "$LANG" meet 0 "${LANG}-03-meet"
