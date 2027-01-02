@@ -70,7 +70,7 @@ Mathew is spelled 매튜 like Matthew, so the two spellings of one name do not r
   list and found 22 wrong and 6 open to argument. Letters alone do not say how an English name is pronounced; a
   pronunciation does. The list is used last, and only when the app is in English.
 - **The checked lists grew again, to 1,556 names** (third commit of 02.01.2027). Added: the 16 names the bot
-  found wrong in the rules' sample, 15 names of the long list the author found wrong while looking up other
+  found wrong in the rules' sample, 13 names of the long list the author found wrong while looking up other
   names (Jamar, Brodie, Annabelle, Malik, Kobe and others), and about 690 names of the United States rankings
   that the dictionary does not have, mostly newer spellings of names already listed (Katelyn, Jaxson,
   Kayleigh, Everleigh) and Spanish names in their Spanish reading (Esmeralda, Yadira). They were written from
