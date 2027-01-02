@@ -168,6 +168,8 @@ public enum NameLists {
     rivka=리브카 rylen=라일런 saanvi=산비 samiya=서마이아 samiyah=서마이아 sariyah=서라이아 scarlette=스칼릿 sylas=사일러스 taraji=터라지
     tenley=텐리 vada=베이다 vihaan=비한 vivaan=비반 yisroel=이스로엘 zahra=자라 zainab=자이나브 zariyah=저라이아 zavion=제이비언 zaylee=제일리
     zayn=제인 zendaya=젠데이아 zyaire=자이어 jovani=조바니
+    antione=앤트완 antionette=앤트워넷 casie=케이시 darell=대럴 dereck=데릭 jaslene=재즐린 kamren=캠런 karrie=캐리 karyme=카리메 kyan=카이언 miguelangel=미겔란헬 richelle=리셸 shanae=셔네이 stephenie=스테퍼니
+    trae=트레이 tyreek=타이리크 tyrek=타이렉 tyrel=타이럴 freda=프리다 rylee=라일리 jewell=주얼 angeline=앤절린 daniella=대니엘라 eldon=엘던 greta=그레타 elwood=엘우드 jarrod=재러드 callie=캘리 lourdes=루르데스
     """
 
     /// More Spanish names, in their Spanish reading. Used in both languages.
@@ -194,6 +196,7 @@ public enum NameLists {
     yoselin=요셀린 yareli=야렐리 maira=마이라 jair=하이르 evelin=에벨린 noelia=노엘리아 sarahi=사라이 aitana=아이타나 analia=아날리아 aranza=아란사
     cataleya=카탈레야 dalary=달라리 daleyza=달레이사 dariel=다리엘 jaziel=하시엘 jonael=호나엘 katalina=카탈리나 yamileth=야밀레트
     juanita=후아니타
+    manuela=마누엘라 ofelia=오펠리아 lupe=루페 adan=아단
     """
 
     /// Names on the lists above that a Spanish speaker says differently. Used only when the app is in Spanish.

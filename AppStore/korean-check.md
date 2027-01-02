@@ -30,6 +30,19 @@ by a script and is in the studio's "Obang Korean check" sheet.
   - the 243 most common names of the long list: none wrong, 6 open to argument.
   - 48 names on no list, spelled by the English sound rules: 16 wrong, 9 open to argument, 23 right.
 
+- **The bot's fourth read** (commit 6737e23), against the rules:
+  - the 720 names added to the checked lists: none wrong, 8 open to argument. Only 29 of them are in the
+    pronunciation dictionary, so the rest could be compared only with listed names that sound alike.
+  - a new random sample of 48 names left to the English sound rules: 18 wrong, 7 open to argument, 23 right.
+  - lines 36 to 100 of the long list (585 names): 13 wrong, mostly from a wrong pronunciation in the
+    dictionary, and 4 open to argument.
+  All 31 wrong names are on the checked lists now. Two are spelled the Spanish way instead of the bot's English
+  proposal, because the spelling of the name is Spanish: Lourdes 루르데스, Ofelia 오펠리아.
+- **Where the reading stopped.** The checked lists had no wrong entry in the last two reads. The long list was
+  read to line 100 of 340; below that nobody has read it. Names on no list go to the sound rules, which got 16
+  and 18 of 48 wrong in two samples. The 650 or so names of the rankings that are still on no list are the
+  names of well under 1% of babies born 1985 to 2008, so more rounds of sampling would change little.
+
 ## Names that keep the spelling in common use
 
 These are spelled the way Koreans usually write the name, not the way the loanword rule would give. The rule
@@ -69,7 +82,7 @@ Mathew is spelled 매튜 like Matthew, so the two spellings of one name do not r
   in o are spelled by the Spanish rules. Reason: the bot read the English sound rules' output for 46 names on no
   list and found 22 wrong and 6 open to argument. Letters alone do not say how an English name is pronounced; a
   pronunciation does. The list is used last, and only when the app is in English.
-- **The checked lists grew again, to 1,556 names** (third commit of 02.01.2027). Added: the 16 names the bot
+- **The checked lists grew again, to 1,556 names, and to 1,589 after the fourth read** (third commit of 02.01.2027). Added: the 16 names the bot
   found wrong in the rules' sample, 13 names of the long list the author found wrong while looking up other
   names (Jamar, Brodie, Annabelle, Malik, Kobe and others), and about 690 names of the United States rankings
   that the dictionary does not have, mostly newer spellings of names already listed (Katelyn, Jaxson,
@@ -100,10 +113,10 @@ Whose names are covered, before and after the long list:
 
 | Group | Checked lists | With the long list | The source stops at |
 |---|---|---|---|
-| Babies born in the United States 1985 to 2008 | 66.9% | 79.0% | 79.7% |
+| Babies born in the United States 1985 to 2008 | 67.1% | 79.0% | 79.7% |
 | Men, 1990 census | 75.2% | 89.9% | 90.1% |
 | Women, 1990 census | 61.4% | 86.1% | 89.9% |
-| Names in the yearly top 1,000, 2009 to 2016 | 1,233 of 2,386 | 2,166 of 2,386 | |
+| Names in the yearly top 1,000, 2009 to 2016 | 1,242 of 2,386 | 2,169 of 2,386 | |
 
 The first three rows count people, the last counts names. The sources list only the most common names, so the
 last column is the most any list could reach with them.
