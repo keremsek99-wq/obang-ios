@@ -4,7 +4,7 @@ enum CatalogPT {
     static let text: [String: String] = [
         // Obang/Design/Components.swift
         "Your name seal: {0}": "Seu carimbo com o nome: {0}",
-        "ONE-TIME": "PAGAMENTO ÚNICO",
+        "ONE-TIME": "UMA VEZ SÓ",
         "NO SUBSCRIPTION": "SEM ASSINATURA",
         "Play {0}": "Ouvir {0}",
         // Obang/Features/LessonView.swift
