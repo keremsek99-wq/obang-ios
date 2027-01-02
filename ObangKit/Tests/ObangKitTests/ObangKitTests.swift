@@ -146,6 +146,51 @@ final class ObangKitTests: XCTestCase {
         XCTAssertNil(NameSpelling.hangul(for: "123"))
     }
 
+    func testSpanishReadingsAreUsedOnlyInSpanish() {
+        XCTAssertEqual(NameSpelling.hangul(for: "David"), "데이비드")
+        XCTAssertEqual(NameSpelling.hangul(for: "David", spanish: true), "다비드")
+        XCTAssertEqual(NameSpelling.hangul(for: "Julia", spanish: true), "훌리아")
+        XCTAssertEqual(NameSpelling.hangul(for: "Hugo", spanish: false), "휴고")
+        XCTAssertEqual(NameSpelling.hangul(for: "Óscar", spanish: true), "오스카르")
+        XCTAssertEqual(NameSpelling.hangul(for: "Ángel", spanish: true), "앙헬")
+        // A name said the same way in both languages has one spelling.
+        XCTAssertEqual(NameSpelling.hangul(for: "Sofía", spanish: true), "소피아")
+        XCTAssertEqual(NameSpelling.hangul(for: "Guadalupe"), "과달루페")
+        XCTAssertEqual(NameSpelling.hangul(for: "Guadalupe", spanish: true), "과달루페")
+    }
+
+    /// Every word shown with a reading must read the way Korean is romanized as a whole word, so a learner
+    /// never sees a spelling that the letter-by-letter rule gets wrong (a final consonant carried over to a
+    /// following vowel, as in 떡볶이).
+    func testNoWordCarriesAFinalConsonantIntoAVowel() {
+        for word in Course.allWords {
+            let blocks = word.blocks
+            for (a, b) in zip(blocks, blocks.dropFirst()) where a.batchim != nil && b.initial == "ㅇ" {
+                // ㅇ and ㄴ, ㅁ, ㄹ read the same either way in this teaching romanization (서울, 편의점).
+                XCTAssertTrue("ㅇㄴㅁㄹ".contains(a.batchim ?? " "), "\(word.hangul): \(word.roman)")
+            }
+        }
+    }
+
+    /// Not a check of correctness: prints how the sound rules spell names that are not on the list,
+    /// so the output can be read in the CI log and reviewed by a person.
+    func testPrintsRuleSpellingsForReview() {
+        let names = ["aaron", "adrian", "alan", "albert", "amanda", "angela", "arthur", "barbara", "bella", "brandon",
+                     "bruno", "carla", "cesar", "claire", "cristina", "dylan", "edgar", "elias", "erika", "esteban",
+                     "felipe", "frank", "gloria", "hector", "ian", "irene", "isaac", "ivy", "jasmine", "jason",
+                     "joel", "jonathan", "karla", "kyle", "lorena", "megan", "monica", "nathan", "nicole", "nora",
+                     "olga", "owen", "patricia", "rachel", "ramon", "raul", "rebecca", "rodrigo", "ruth", "salma",
+                     "sandra", "scott", "sean", "silvia", "simon", "stella", "teresa", "tyler", "vanessa", "walter",
+                     "wendy", "xavier", "yolanda", "zachary"]
+        for name in names {
+            let spelled = NameSpelling.hangul(for: name) ?? ""
+            print("REVIEW-NAME \(name)=\(spelled)")
+            XCTAssertFalse(spelled.isEmpty, name)
+            XCTAssertTrue(spelled.allSatisfy { Syllable.isBlock($0) }, "\(name) gave \(spelled)")
+            XCTAssertLessThanOrEqual(spelled.count, NameSpelling.maxBlocks)
+        }
+    }
+
     func testNamesSpelledBySound() {
         XCTAssertEqual(NameSpelling.transliterate("mina"), "미나")
         XCTAssertEqual(NameSpelling.transliterate("ken"), "켄")

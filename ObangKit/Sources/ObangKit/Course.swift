@@ -263,7 +263,7 @@ public enum Course {
             Word("김밥", "gimbap", "gimbap"),
             Word("라면", "ramyeon noodles", "fideos ramyeon"),
             Word("불고기", "bulgogi", "bulgogi"),
-            Word("떡볶이", "tteokbokki", "tteokbokki"),
+            Word("만두", "mandu dumplings", "dumplings mandu"),
             Word("치킨", "fried chicken", "pollo frito"),
             Word("맥주", "beer", "cerveza"),
             Word("물", "water", "agua")

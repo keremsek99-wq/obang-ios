@@ -7,13 +7,16 @@ public enum NameSpelling {
     public static let maxLetters = 14
     public static let maxBlocks = 6
 
-    public static func hangul(for raw: String) -> String? {
+    /// `spanish` is true when the app is shown in Spanish. Some names are written the same in English and
+    /// Spanish but said differently (David, Julia, Hugo), and Korean spells a name by how it is said.
+    public static func hangul(for raw: String, spanish: Bool = false) -> String? {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         // A name typed in Korean is used as it is.
         let typed = trimmed.filter { Syllable.isBlock($0) }
         if !typed.isEmpty { return String(typed.prefix(maxBlocks)) }
         let key = normalize(trimmed)
         guard !key.isEmpty else { return nil }
+        if spanish, let usual = knownSpanish[key] { return usual }
         if let usual = known[key] { return usual }
         let spelled = transliterate(key)
         return spelled.isEmpty ? nil : spelled
@@ -29,14 +32,24 @@ public enum NameSpelling {
 
     // MARK: Usual spellings
 
-    private static let known: [String: String] = {
+    private static let known: [String: String] = table(usualSpellings)
+    private static let knownSpanish: [String: String] = table(spanishSpellings)
+
+    private static func table(_ pairs: String) -> [String: String] {
         var map: [String: String] = [:]
-        for pair in usualSpellings.split(separator: " ") {
+        for pair in pairs.split(whereSeparator: { $0 == " " || $0 == "\n" }) {
             let sides = pair.split(separator: "=")
             if sides.count == 2 { map[String(sides[0])] = String(sides[1]) }
         }
         return map
-    }()
+    }
+
+    /// Names that a Spanish speaker says differently from an English speaker, in their Spanish reading.
+    /// Used only when the app is shown in Spanish.
+    private static let spanishSpellings = """
+    david=다비드 julia=훌리아 laura=라우라 hugo=우고 oscar=오스카르 victor=빅토르 martin=마르틴 \
+    benjamin=벤하민 sebastian=세바스티안 angel=앙헬 jesus=헤수스 regina=레히나
+    """
 
     private static let usualSpellings = """
     sofia=소피아 sophia=소피아 maria=마리아 mary=메리 james=제임스 john=존 michael=마이클 david=데이비드 \
@@ -62,7 +75,9 @@ public enum NameSpelling {
     martin=마틴 marco=마르코 antonio=안토니오 manuel=마누엘 francisco=프란시스코 jorge=호르헤 \
     ricardo=리카르도 eduardo=에두아르도 roberto=로베르토 sergio=세르히오 ximena=히메나 \
     valeria=발레리아 natalia=나탈리아 andrea=안드레아 fernanda=페르난다 renata=레나타 \
-    emilia=에밀리아 martina=마르티나 julieta=훌리에타 antonella=안토넬라 luna=루나 clara=클라라
+    emilia=에밀리아 martina=마르티나 julieta=훌리에타 antonella=안토넬라 luna=루나 clara=클라라 \
+    guadalupe=과달루페 alejandra=알레한드라 leonardo=레오나르도 emiliano=에밀리아노 veronica=베로니카 \
+    margarita=마르가리타 leticia=레티시아 juana=후아나
     """
 
     // MARK: Spelling by sound
