@@ -24,8 +24,11 @@ final class ObangKitTests: XCTestCase {
     func testEveryLetterHasStrokesAndANote() {
         for jamo in Hangul.all {
             XCTAssertFalse(Glyph.strokes(jamo.char).isEmpty, "no strokes for \(jamo.char)")
-            XCTAssertFalse(Hangul.note(jamo.char).en.isEmpty, "no note for \(jamo.char)")
-            XCTAssertFalse(Hangul.note(jamo.char).es.isEmpty, "no Spanish note for \(jamo.char)")
+            let note = Hangul.note(jamo.char)
+            XCTAssertFalse(note.key.isEmpty, "no note for \(jamo.char)")
+            for lang in Lang.allCases where lang != .en {
+                XCTAssertNotNil(Catalog.translation(of: note.key, in: lang), "no \(lang.rawValue) note for \(jamo.char)")
+            }
             XCTAssertFalse(jamo.roman.isEmpty)
         }
         XCTAssertEqual(Glyph.strokes("ㅂ").count, 4)
@@ -50,10 +53,10 @@ final class ObangKitTests: XCTestCase {
 
     func testRomanization() {
         XCTAssertEqual(Syllable.roman(of: "커"), "keo")
-        XCTAssertEqual(Word("커피", "coffee", "café").roman, "keopi")
-        XCTAssertEqual(Word("서울", "Seoul", "Seúl").roman, "seoul")
-        XCTAssertEqual(Word("한글", "Hangul", "hangul").roman, "hangeul")
-        XCTAssertEqual(Word("밥", "rice", "arroz").roman, "bap")
+        XCTAssertEqual(Word("커피", "coffee").roman, "keopi")
+        XCTAssertEqual(Word("서울", "Seoul").roman, "seoul")
+        XCTAssertEqual(Word("한글", "Hangul").roman, "hangeul")
+        XCTAssertEqual(Word("밥", "rice").roman, "bap")
         XCTAssertEqual(Hangul.spoken("ㄱ"), "가")
         XCTAssertEqual(Hangul.spoken("ㅑ"), "야")
         XCTAssertEqual(Hangul.spokenRoman("ㅋ"), "ka")
@@ -254,6 +257,37 @@ final class ObangKitTests: XCTestCase {
             XCTAssertEqual(Lang.pick([lang.rawValue]), lang)
             // The usage counts take two or three lower-case letters.
             XCTAssertTrue((2...3).contains(lang.code.count) && lang.code.allSatisfy { $0 >= "a" && $0 <= "z" })
+        }
+    }
+
+    func testTextIsLookedUpByItsEnglishForm() {
+        XCTAssertEqual(Catalog.text("One stroke", in: .en), "One stroke")
+        XCTAssertEqual(Catalog.text("One stroke", in: .es), "Un trazo")
+        XCTAssertEqual(Line("One stroke").text(in: .es), "Un trazo")
+        // A word meaning is looked up in its own table.
+        XCTAssertEqual(Word("키", "key").meaning.text(in: .es), "llave")
+        XCTAssertEqual(Word("키", "key").meaning.text(in: .en), "key")
+        // A text no table has is shown in English; an empty text stays empty.
+        XCTAssertEqual(Catalog.text("No table has this.", in: .es), "No table has this.")
+        XCTAssertEqual(Line("").text(in: .es), "")
+        // Numbered places are filled in order, wherever the translation puts them.
+        XCTAssertEqual(Catalog.text("Day {0} · 4 min", in: .es, args: [3]), "Día 3 · 4 min")
+        XCTAssertEqual(Catalog.fill("{1} before {0}", ["a", 2]), "2 before a")
+    }
+
+    func testEveryTableKeepsTheNumberedPlacesOfItsKeys() {
+        for lang in Lang.allCases where lang != .en {
+            guard let table = Catalog.tables[lang] else { return XCTFail("no table for \(lang.rawValue)") }
+            XCTAssertGreaterThan(table.text.count, 150, lang.rawValue)
+            XCTAssertGreaterThan(table.words.count, 60, lang.rawValue)
+            for (key, value) in table.text.merging(table.words, uniquingKeysWith: { first, _ in first }) {
+                XCTAssertFalse(value.isEmpty, "\(lang.rawValue): \(key)")
+                XCTAssertEqual(Catalog.places(in: value), Catalog.places(in: key), "\(lang.rawValue): \(key)")
+            }
+            // Every word of the course has a meaning in this language.
+            for word in Course.allWords {
+                XCTAssertNotNil(Catalog.translation(of: word.meaning.key, in: lang, kind: .word), word.hangul)
+            }
         }
     }
 

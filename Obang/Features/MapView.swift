@@ -12,18 +12,18 @@ struct MapView: View {
     private var lowOnInk: Int { model.lowOnInkCount }
 
     private var mascotLine: String {
-        if lowOnInk == 1 { return L.t("One letter is low on ink.", "A una letra le queda poca tinta.") }
-        if lowOnInk > 1 { return L.t("\(lowOnInk) letters are low on ink.", "A \(lowOnInk) letras les queda poca tinta.") }
-        if progress.nextDay == nil { return L.t("All 40. Filed and stamped.", "Las 40. Archivadas y selladas.") }
-        return L.t("Everything is in ink.", "Todo está en tinta.")
+        if lowOnInk == 1 { return L.t("One letter is low on ink.") }
+        if lowOnInk > 1 { return L.t("{0} letters are low on ink.", lowOnInk) }
+        if progress.nextDay == nil { return L.t("All 40. Filed and stamped.") }
+        return L.t("Everything is in ink.")
     }
 
     private var buttonTitle: String {
-        guard let day = progress.nextDay else { return L.t("Practice · 2 min", "Practicar · 2 min") }
+        guard let day = progress.nextDay else { return L.t("Practice · 2 min") }
         if Course.needsFull(day: day) && !store.hasFull {
-            return L.t("Unlock day \(day)", "Desbloquear el día \(day)")
+            return L.t("Unlock day {0}", day)
         }
-        return L.t("Day \(day) · 4 min", "Día \(day) · 4 min")
+        return L.t("Day {0} · 4 min", day)
     }
 
     var body: some View {
@@ -33,7 +33,7 @@ struct MapView: View {
                 Segments(total: Course.days, done: progress.completedLessons)
                     .padding(.top, 14)
 
-                sectionTitle(L.t("19 CONSONANTS · 5 FAMILIES", "19 CONSONANTES · 5 FAMILIAS"))
+                sectionTitle(L.t("19 CONSONANTS · 5 FAMILIES"))
                     .padding(.top, 24)
                 HStack(alignment: .top, spacing: 8) {
                     ForEach(Array(Hangul.columns.enumerated()), id: \.offset) { _, column in
@@ -47,7 +47,7 @@ struct MapView: View {
                 }
                 .padding(.top, 10)
 
-                sectionTitle(L.t("21 VOWELS", "21 VOCALES"))
+                sectionTitle(L.t("21 VOWELS"))
                     .padding(.top, 22)
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 7), spacing: 6) {
                     ForEach(Hangul.vowelOrder, id: \.self) { char in
@@ -57,7 +57,7 @@ struct MapView: View {
                 .padding(.top, 10)
 
                 if progress.completedLessons >= Course.freeDays {
-                    sectionTitle(L.t("READING PACKS", "LECTURAS"))
+                    sectionTitle(L.t("READING PACKS"))
                         .padding(.top, 22)
                     VStack(spacing: 8) {
                         ForEach(Course.packs) { pack in
@@ -81,7 +81,7 @@ struct MapView: View {
                         .foregroundStyle(Palette.ink)
                     Spacer(minLength: 0)
                     if lowOnInk > 0 && progress.nextDay != nil {
-                        Button(L.t("Top up", "Recargar")) { model.startPractice() }
+                        Button(L.t("Top up")) { model.startPractice() }
                             .buttonStyle(LinkButtonStyle())
                     }
                 }
@@ -105,14 +105,14 @@ struct MapView: View {
     private var header: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(L.t("DAY \(progress.currentDay) OF \(Course.days)", "DÍA \(progress.currentDay) DE \(Course.days)"))
+                Text(L.t("DAY {0} OF {1}", progress.currentDay, Course.days))
                     .font(Face.ui(12))
                     .tracking(1.4)
                     .foregroundStyle(Palette.gray)
-                Text(L.t("\(progress.learnedCount) of 40", "\(progress.learnedCount) de 40"))
+                Text(L.t("{0} of 40", progress.learnedCount))
                     .font(Face.ui(42))
                     .foregroundStyle(Palette.ink)
-                Text(L.t("letters are yours", "letras son tuyas"))
+                Text(L.t("letters are yours"))
                     .font(Face.ui(15, weight: 500))
                     .foregroundStyle(Palette.gray)
             }
@@ -123,7 +123,7 @@ struct MapView: View {
                 } label: {
                     MiniSeal(hangul: progress.nameHangul ?? "한글")
                 }
-                .accessibilityLabel(L.t("Your seal", "Tu sello"))
+                .accessibilityLabel(L.t("Your seal"))
                 Button {
                     showSettings = true
                 } label: {
@@ -133,7 +133,7 @@ struct MapView: View {
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
-                .accessibilityLabel(L.t("Settings", "Ajustes"))
+                .accessibilityLabel(L.t("Settings"))
             }
         }
     }
@@ -168,9 +168,9 @@ struct MapView: View {
     private func tileLabel(_ char: Character) -> String {
         let sound = Course.soundLabel(char)
         switch model.look(of: char, hasFull: store.hasFull) {
-        case .learned: return L.t("\(char), \(sound), learned", "\(char), \(sound), aprendida")
-        case .fading: return L.t("\(char), \(sound), low on ink", "\(char), \(sound), poca tinta")
-        default: return L.t("\(char), not learned yet", "\(char), aún no aprendida")
+        case .learned: return L.t("{0}, {1}, learned", char, sound)
+        case .fading: return L.t("{0}, {1}, low on ink", char, sound)
+        default: return L.t("{0}, not learned yet", char)
         }
     }
 
@@ -224,7 +224,7 @@ struct LetterSheet: View {
                         .id(round)
                         .frame(maxWidth: 260)
                         .frame(maxWidth: .infinity)
-                    Button(L.t("Again", "Otra vez")) { round += 1 }
+                    Button(L.t("Again")) { round += 1 }
                         .buttonStyle(OutlineButtonStyle())
                 } else {
                     HStack(alignment: .center, spacing: 18) {
@@ -234,7 +234,7 @@ struct LetterSheet: View {
                                 .font(Face.ui(34))
                                 .foregroundStyle(Palette.ink)
                             if !learned, let day = Course.day(of: jamo.char) {
-                                Text(L.t("Comes on day \(day).", "Llega el día \(day)."))
+                                Text(L.t("Comes on day {0}.", day))
                                     .font(Face.ui(15, weight: 500))
                                     .foregroundStyle(Palette.gray)
                             }
@@ -247,7 +247,7 @@ struct LetterSheet: View {
                     SpeakButton(text: Hangul.spoken(jamo.char), label: Hangul.spokenRoman(jamo.char),
                                 background: Palette.tint(jamo.family), foreground: Palette.ink)
                     if learned {
-                        Button(store.hasFull ? L.t("Write it", "Escríbela") : L.t("Write it · full path", "Escríbela · ruta completa")) {
+                        Button(store.hasFull ? L.t("Write it") : L.t("Write it · full path")) {
                             if store.hasFull {
                                 writing = true
                             } else {
@@ -276,41 +276,40 @@ struct SettingsSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                Section(L.t("Daily question", "Pregunta diaria")) {
-                    Picker(L.t("Reminder", "Recordatorio"), selection: Binding(
+                Section(L.t("Daily question")) {
+                    Picker(L.t("Reminder"), selection: Binding(
                         get: { model.progress.reminderHour ?? -1 },
                         set: { picked in Task { await model.setReminder(hour: picked < 0 ? nil : picked, asked: FunnelNotif.settings) } }
                     )) {
-                        Text(L.t("Off", "Desactivado")).tag(-1)
+                        Text(L.t("Off")).tag(-1)
                         ForEach(hours, id: \.self) { hour in
                             Text(String(format: "%02d:00", hour)).tag(hour)
                         }
                     }
                 }
-                Section(L.t("Purchase", "Compra")) {
+                Section(L.t("Purchase")) {
                     if store.hasFull {
-                        Text(L.t("Everything is unlocked.", "Todo está desbloqueado."))
+                        Text(L.t("Everything is unlocked."))
                     } else {
-                        Button(L.t("See the full path", "Ver la ruta completa")) {
+                        Button(L.t("See the full path")) {
                             dismiss()
                             model.openPaywallFromMap()
                         }
                     }
-                    Button(L.t("Restore purchase", "Restaurar compra")) {
+                    Button(L.t("Restore purchase")) {
                         Task { await store.restore() }
                     }
                     .disabled(store.restoring)
                 }
-                Section(L.t("About", "Acerca de")) {
-                    Text(L.t("The voice is synthesized, not recorded.", "La voz es sintetizada, no grabada."))
-                    Text(L.t("Your name and progress stay on this iPhone.", "Tu nombre y tu progreso se quedan en este iPhone."))
-                    Text(L.t("The app sends anonymous usage counts: no name and no identifier.",
-                             "La app envía recuentos de uso anónimos: sin nombre ni identificador."))
+                Section(L.t("About")) {
+                    Text(L.t("The voice is synthesized, not recorded."))
+                    Text(L.t("Your name and progress stay on this iPhone."))
+                    Text(L.t("The app sends anonymous usage counts: no name and no identifier."))
                     if let privacy = URL(string: "https://keremsek99-wq.github.io/obang-ios/privacy") {
-                        Link(L.t("Privacy", "Privacidad"), destination: privacy)
+                        Link(L.t("Privacy"), destination: privacy)
                     }
                     if let terms = URL(string: "https://keremsek99-wq.github.io/obang-ios/terms") {
-                        Link(L.t("Terms", "Términos"), destination: terms)
+                        Link(L.t("Terms"), destination: terms)
                     }
                 }
                 #if DEBUG
@@ -322,11 +321,11 @@ struct SettingsSheet: View {
                 }
                 #endif
             }
-            .navigationTitle(L.t("Settings", "Ajustes"))
+            .navigationTitle(L.t("Settings"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L.t("Done", "Listo")) { dismiss() }
+                    Button(L.t("Done")) { dismiss() }
                 }
             }
         }

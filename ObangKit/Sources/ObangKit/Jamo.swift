@@ -1,13 +1,25 @@
 import Foundation
 
-/// A text in the two interface languages.
+/// A text of the course, held as its English form. The English text is also the key under which every other
+/// language's table has its translation (see `Catalog`).
 public struct Line: Hashable, Sendable {
-    public let en: String
-    public let es: String
+    /// Interface text and letter notes, or the short meaning of a practice word. The two are kept in
+    /// separate tables, because one English word can need two translations.
+    public enum Kind: Hashable, Sendable {
+        case text
+        case word
+    }
 
-    public init(_ en: String, _ es: String) {
-        self.en = en
-        self.es = es
+    public let key: String
+    public let kind: Kind
+
+    public init(_ key: String, kind: Kind = .text) {
+        self.key = key
+        self.kind = kind
+    }
+
+    public func text(in lang: Lang) -> String {
+        Catalog.text(key, in: lang, kind: kind)
     }
 }
 
@@ -125,62 +137,53 @@ public enum Hangul {
 
     /// One line about a letter, shown when the learner first meets it.
     public static func note(_ char: Character) -> Line {
-        notes[char] ?? Line("", "")
+        notes[char] ?? Line("")
     }
 
     private static let notes: [Character: Line] = makeNotes()
 
     private static func makeNotes() -> [Character: Line] {
         var n: [Character: Line] = [:]
-        n["ㄱ"] = Line("Sounds like g. The shape is the back of the tongue, raised.",
-                       "Suena como g. La forma es la parte de atrás de la lengua, levantada.")
-        n["ㅋ"] = Line("k: ㄱ with a puff of air.", "k: ㄱ con un soplo de aire.")
-        n["ㄲ"] = Line("Write ㄱ twice and say it tight: kk.", "Escribe ㄱ dos veces y dila tensa: kk.")
-        n["ㄴ"] = Line("Sounds like n. The tip of the tongue touching the gums.",
-                       "Suena como n. La punta de la lengua toca las encías.")
-        n["ㄷ"] = Line("d: ㄴ with a lid.", "d: ㄴ con una tapa.")
-        n["ㅌ"] = Line("t: ㄷ with a puff of air.", "t: ㄷ con un soplo de aire.")
-        n["ㄸ"] = Line("Write ㄷ twice and say it tight: tt.", "Escribe ㄷ dos veces y dila tensa: tt.")
-        n["ㄹ"] = Line("Between r and l. The tongue flicks once.", "Entre r y l. La lengua da un solo toque.")
-        n["ㅁ"] = Line("Sounds like m. A closed mouth.", "Suena como m. Una boca cerrada.")
-        n["ㅂ"] = Line("b: ㅁ with its sides raised. The lips pop open.",
-                       "b: ㅁ con los lados levantados. Los labios se abren de golpe.")
-        n["ㅍ"] = Line("p, with a puff of air. It belongs to the ㅁ family.",
-                       "p, con un soplo de aire. Es de la familia de ㅁ.")
-        n["ㅃ"] = Line("Write ㅂ twice and say it tight: pp.", "Escribe ㅂ dos veces y dila tensa: pp.")
-        n["ㅅ"] = Line("Sounds like s. The shape of a tooth.", "Suena como s. La forma de un diente.")
-        n["ㅈ"] = Line("j: ㅅ with a line on top.", "j: ㅅ con una línea encima.")
-        n["ㅊ"] = Line("ch: ㅈ with a puff of air.", "ch: ㅈ con un soplo de aire.")
-        n["ㅆ"] = Line("Write ㅅ twice and say it tight: ss.", "Escribe ㅅ dos veces y dila tensa: ss.")
-        n["ㅉ"] = Line("Write ㅈ twice and say it tight: jj.", "Escribe ㅈ dos veces y dila tensa: jj.")
-        n["ㅇ"] = Line("Silent at the start of a block: it holds the seat for the vowel.",
-                       "Muda al inicio de un bloque: le guarda el sitio a la vocal.")
-        n["ㅎ"] = Line("h: ㅇ with a hat. Air from the throat.", "h: ㅇ con sombrero. Aire desde la garganta.")
-        n["ㅏ"] = Line("a, as in father. A tall vowel: it stands to the right.",
-                       "a, como en casa. Vocal alta: va a la derecha.")
-        n["ㅑ"] = Line("ya: ㅏ with one more stroke.", "ya: ㅏ con un trazo más.")
-        n["ㅓ"] = Line("eo, like the o in son. Tall: it stands to the right.",
-                       "eo, una o abierta. Alta: va a la derecha.")
-        n["ㅕ"] = Line("yeo: ㅓ with one more stroke.", "yeo: ㅓ con un trazo más.")
-        n["ㅗ"] = Line("o, as in go. A flat vowel: it sits below.", "o, como en ojo. Vocal plana: va debajo.")
-        n["ㅛ"] = Line("yo: ㅗ with one more stroke.", "yo: ㅗ con un trazo más.")
-        n["ㅜ"] = Line("u, like oo in moon. Flat: it sits below.", "u, como en luna. Plana: va debajo.")
-        n["ㅠ"] = Line("yu: ㅜ with one more stroke.", "yu: ㅜ con un trazo más.")
-        n["ㅡ"] = Line("eu: say oo without rounding your lips. Flat: it sits below.",
-                       "eu: di u sin redondear los labios. Plana: va debajo.")
-        n["ㅣ"] = Line("i, like ee in see. Tall: it stands to the right.", "i, como en sí. Alta: va a la derecha.")
-        n["ㅐ"] = Line("ae, like e in bed. It is ㅏ and ㅣ together.", "ae, una e abierta. Es ㅏ y ㅣ juntas.")
-        n["ㅒ"] = Line("yae: ㅑ and ㅣ together.", "yae: ㅑ y ㅣ juntas.")
-        n["ㅔ"] = Line("e, like e in bed. It is ㅓ and ㅣ together. Today it sounds like ㅐ.",
-                       "e, como en mesa. Es ㅓ y ㅣ juntas. Hoy suena igual que ㅐ.")
-        n["ㅖ"] = Line("ye: ㅕ and ㅣ together.", "ye: ㅕ y ㅣ juntas.")
-        n["ㅘ"] = Line("wa: ㅗ and ㅏ, said as one.", "wa: ㅗ y ㅏ, dichas de una vez.")
-        n["ㅙ"] = Line("wae: ㅗ and ㅐ, said as one.", "wae: ㅗ y ㅐ, dichas de una vez.")
-        n["ㅚ"] = Line("oe: ㅗ and ㅣ. It sounds like we.", "oe: ㅗ y ㅣ. Suena como we.")
-        n["ㅝ"] = Line("wo: ㅜ and ㅓ, said as one.", "wo: ㅜ y ㅓ, dichas de una vez.")
-        n["ㅞ"] = Line("we: ㅜ and ㅔ, said as one.", "we: ㅜ y ㅔ, dichas de una vez.")
-        n["ㅟ"] = Line("wi: ㅜ and ㅣ, said as one.", "wi: ㅜ y ㅣ, dichas de una vez.")
-        n["ㅢ"] = Line("ui: ㅡ and ㅣ, said as one.", "ui: ㅡ y ㅣ, dichas de una vez.")
+        n["ㄱ"] = Line("Sounds like g. The shape is the back of the tongue, raised.")
+        n["ㅋ"] = Line("k: ㄱ with a puff of air.")
+        n["ㄲ"] = Line("Write ㄱ twice and say it tight: kk.")
+        n["ㄴ"] = Line("Sounds like n. The tip of the tongue touching the gums.")
+        n["ㄷ"] = Line("d: ㄴ with a lid.")
+        n["ㅌ"] = Line("t: ㄷ with a puff of air.")
+        n["ㄸ"] = Line("Write ㄷ twice and say it tight: tt.")
+        n["ㄹ"] = Line("Between r and l. The tongue flicks once.")
+        n["ㅁ"] = Line("Sounds like m. A closed mouth.")
+        n["ㅂ"] = Line("b: ㅁ with its sides raised. The lips pop open.")
+        n["ㅍ"] = Line("p, with a puff of air. It belongs to the ㅁ family.")
+        n["ㅃ"] = Line("Write ㅂ twice and say it tight: pp.")
+        n["ㅅ"] = Line("Sounds like s. The shape of a tooth.")
+        n["ㅈ"] = Line("j: ㅅ with a line on top.")
+        n["ㅊ"] = Line("ch: ㅈ with a puff of air.")
+        n["ㅆ"] = Line("Write ㅅ twice and say it tight: ss.")
+        n["ㅉ"] = Line("Write ㅈ twice and say it tight: jj.")
+        n["ㅇ"] = Line("Silent at the start of a block: it holds the seat for the vowel.")
+        n["ㅎ"] = Line("h: ㅇ with a hat. Air from the throat.")
+        n["ㅏ"] = Line("a, as in father. A tall vowel: it stands to the right.")
+        n["ㅑ"] = Line("ya: ㅏ with one more stroke.")
+        n["ㅓ"] = Line("eo, like the o in son. Tall: it stands to the right.")
+        n["ㅕ"] = Line("yeo: ㅓ with one more stroke.")
+        n["ㅗ"] = Line("o, as in go. A flat vowel: it sits below.")
+        n["ㅛ"] = Line("yo: ㅗ with one more stroke.")
+        n["ㅜ"] = Line("u, like oo in moon. Flat: it sits below.")
+        n["ㅠ"] = Line("yu: ㅜ with one more stroke.")
+        n["ㅡ"] = Line("eu: say oo without rounding your lips. Flat: it sits below.")
+        n["ㅣ"] = Line("i, like ee in see. Tall: it stands to the right.")
+        n["ㅐ"] = Line("ae, like e in bed. It is ㅏ and ㅣ together.")
+        n["ㅒ"] = Line("yae: ㅑ and ㅣ together.")
+        n["ㅔ"] = Line("e, like e in bed. It is ㅓ and ㅣ together. Today it sounds like ㅐ.")
+        n["ㅖ"] = Line("ye: ㅕ and ㅣ together.")
+        n["ㅘ"] = Line("wa: ㅗ and ㅏ, said as one.")
+        n["ㅙ"] = Line("wae: ㅗ and ㅐ, said as one.")
+        n["ㅚ"] = Line("oe: ㅗ and ㅣ. It sounds like we.")
+        n["ㅝ"] = Line("wo: ㅜ and ㅓ, said as one.")
+        n["ㅞ"] = Line("we: ㅜ and ㅔ, said as one.")
+        n["ㅟ"] = Line("wi: ㅜ and ㅣ, said as one.")
+        n["ㅢ"] = Line("ui: ㅡ and ㅣ, said as one.")
         return n
     }
 }

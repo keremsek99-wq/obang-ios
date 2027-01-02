@@ -185,7 +185,7 @@ struct SealCard: View {
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.red))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(L.t("Your name seal: \(hangul)", "Tu sello: \(hangul)"))
+        .accessibilityLabel(L.t("Your name seal: {0}", hangul))
     }
 }
 
@@ -213,13 +213,13 @@ struct MiniSeal: View {
 struct OneTimeStamp: View {
     var body: some View {
         VStack(spacing: 4) {
-            Text(L.t("ONE-TIME", "PAGO ÚNICO"))
-                .font(Face.ui(L.isSpanish ? 15 : 18))
+            Text(L.t("ONE-TIME"))
+                .font(Face.ui(L.lang == .en ? 18 : 15))
                 .tracking(1.8)
                 .lineLimit(1)
                 .fixedSize()
-            Text(L.t("NO SUBSCRIPTION", "SIN SUSCRIPCIÓN"))
-                .font(Face.ui(L.isSpanish ? 9.5 : 10.5))
+            Text(L.t("NO SUBSCRIPTION"))
+                .font(Face.ui(L.lang == .en ? 10.5 : 9.5))
                 .tracking(1.4)
                 .lineLimit(1)
                 .fixedSize()
@@ -334,7 +334,7 @@ struct SpeakButton: View {
                 .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(background))
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(L.t("Play \(label ?? text)", "Reproducir \(label ?? text)"))
+            .accessibilityLabel(L.t("Play {0}", label ?? text))
         }
     }
 }

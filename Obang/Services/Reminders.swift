@@ -22,7 +22,7 @@ enum Reminders {
         guard let hour = progress.reminderHour, let word = progress.reminderWord() else { return }
         let content = UNMutableNotificationContent()
         content.title = "Obang"
-        content.body = L.t("Can you read this? \(word.hangul)", "¿Puedes leer esto? \(word.hangul)")
+        content.body = L.t("Can you read this? {0}", word.hangul)
         content.sound = .default
         var time = DateComponents()
         time.hour = hour

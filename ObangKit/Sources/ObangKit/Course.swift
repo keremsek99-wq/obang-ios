@@ -5,9 +5,10 @@ public struct Word: Hashable, Sendable {
     public let hangul: String
     public let meaning: Line
 
-    public init(_ hangul: String, _ en: String, _ es: String) {
+    /// `meaning` is the English meaning; other languages have theirs in the `words` table of their catalog.
+    public init(_ hangul: String, _ meaning: String) {
         self.hangul = hangul
-        self.meaning = Line(en, es)
+        self.meaning = Line(meaning, kind: .word)
     }
 
     public var roman: String {
@@ -30,7 +31,7 @@ public enum InfoCard: String, Hashable, Sendable {
 
     public var title: Line {
         switch self {
-        case .batchim: return Line("The bottom seat", "El asiento de abajo")
+        case .batchim: return Line("The bottom seat")
         }
     }
 
@@ -38,9 +39,7 @@ public enum InfoCard: String, Hashable, Sendable {
         switch self {
         case .batchim:
             return Line("A third letter can sit under a block and close the syllable: 하 + ㄴ = 한 (han). "
-                        + "Down there only seven sounds are heard: k, n, t, l, m, p and ng.",
-                        "Una tercera letra puede sentarse debajo del bloque y cerrar la sílaba: 하 + ㄴ = 한 (han). "
-                        + "Ahí abajo solo se oyen siete sonidos: k, n, t, l, m, p y ng.")
+                        + "Down there only seven sounds are heard: k, n, t, l, m, p and ng.")
         }
     }
 
@@ -98,21 +97,21 @@ public enum Course {
     public static let derivations: [Derivation] = [
         Derivation(from: "ㄱ", to: "ㅋ", added: [1], rule: puff),
         Derivation(from: "ㄴ", to: "ㄷ", added: [0],
-                   rule: Line("A lid on ㄴ: n becomes d.", "Una tapa sobre ㄴ: la n se vuelve d.")),
+                   rule: Line("A lid on ㄴ: n becomes d.")),
         Derivation(from: "ㄷ", to: "ㅌ", added: [1], rule: puff),
         Derivation(from: "ㅅ", to: "ㅈ", added: [0],
-                   rule: Line("A line on ㅅ: s becomes j.", "Una línea sobre ㅅ: la s se vuelve j.")),
+                   rule: Line("A line on ㅅ: s becomes j.")),
         Derivation(from: "ㅈ", to: "ㅊ", added: [0], rule: puff),
         Derivation(from: "ㅇ", to: "ㅎ", added: [0, 1],
-                   rule: Line("A hat on ㅇ: air from the throat, h.", "Un sombrero sobre ㅇ: aire de la garganta, h.")),
+                   rule: Line("A hat on ㅇ: air from the throat, h.")),
         Derivation(from: "ㅏ", to: "ㅑ", added: [2], rule: glide),
         Derivation(from: "ㅓ", to: "ㅕ", added: [1], rule: glide),
         Derivation(from: "ㅗ", to: "ㅛ", added: [1], rule: glide),
         Derivation(from: "ㅜ", to: "ㅠ", added: [2], rule: glide)
     ]
 
-    private static let puff = Line("One more stroke = a puff of air.", "Un trazo más = un soplo de aire.")
-    private static let glide = Line("One more stroke adds a y.", "Un trazo más añade una y.")
+    private static let puff = Line("One more stroke = a puff of air.")
+    private static let glide = Line("One more stroke adds a y.")
 
     public static func derivation(to char: Character) -> Derivation? {
         derivations.first { $0.to == char }
@@ -127,111 +126,111 @@ public enum Course {
 
     private static func makeLessons() -> [Lesson] {
         var list: [Lesson] = []
-        list.append(Lesson(day: 1, title: Line("One stroke", "Un trazo"),
+        list.append(Lesson(day: 1, title: Line("One stroke"),
                newLetters: Array("ㄱㅏㅋㅣㅓㅍ"),
                steps: [
                 .meet("ㄱ"), .meet("ㅏ"),
-                .build(Word("가", "go!", "¡ve!")),
+                .build(Word("가", "go!")),
                 grow("ㅋ"),
                 .meet("ㅣ"),
-                .read(Word("키", "key", "llave")),
+                .read(Word("키", "key")),
                 .meet("ㅓ"), .meet("ㅍ"),
-                .build(Word("커피", "coffee", "café")),
-                .read(Word("파카", "parka", "parka"))
+                .build(Word("커피", "coffee")),
+                .read(Word("파카", "parka"))
                ]))
-        list.append(Lesson(day: 2, title: Line("Five shapes", "Cinco formas"),
+        list.append(Lesson(day: 2, title: Line("Five shapes"),
                newLetters: Array("ㄴㅁㅗㅜㅅㅇㅡ"),
                steps: [
                 .meet("ㄴ"), .meet("ㅁ"), .meet("ㅗ"), .meet("ㅜ"),
-                .build(Word("나무", "tree", "árbol")),
+                .build(Word("나무", "tree")),
                 .meet("ㅅ"), .meet("ㅇ"),
-                .build(Word("소파", "sofa", "sofá")),
+                .build(Word("소파", "sofa")),
                 .meet("ㅡ"),
-                .read(Word("스키", "ski", "esquí")),
-                .read(Word("피아노", "piano", "piano")),
-                .read(Word("마스크", "mask", "mascarilla"))
+                .read(Word("스키", "ski")),
+                .read(Word("피아노", "piano")),
+                .read(Word("마스크", "mask"))
                ]))
-        list.append(Lesson(day: 3, title: Line("Lids and puffs", "Tapas y soplos"),
+        list.append(Lesson(day: 3, title: Line("Lids and puffs"),
                newLetters: Array("ㄷㅌㄹㅂ"),
                steps: [
                 grow("ㄷ"), grow("ㅌ"),
-                .build(Word("토마토", "tomato", "tomate")),
+                .build(Word("토마토", "tomato")),
                 .meet("ㄹ"),
-                .read(Word("라디오", "radio", "radio")),
+                .read(Word("라디오", "radio")),
                 .meet("ㅂ"),
-                .build(Word("바나나", "banana", "banana")),
-                .read(Word("버스", "bus", "autobús")),
+                .build(Word("바나나", "banana")),
+                .read(Word("버스", "bus")),
                 .write("ㅂ"),
-                .read(Word("모터", "motor", "motor"))
+                .read(Word("모터", "motor"))
                ]))
-        list.append(Lesson(day: 4, title: Line("Hats and a y", "Sombreros y una y"),
+        list.append(Lesson(day: 4, title: Line("Hats and a y"),
                newLetters: Array("ㅈㅊㅎㅑㅛㅕㅠ"),
                steps: [
                 grow("ㅈ"), grow("ㅊ"),
-                .build(Word("피자", "pizza", "pizza")),
-                .read(Word("치즈", "cheese", "queso")),
+                .build(Word("피자", "pizza")),
+                .read(Word("치즈", "cheese")),
                 grow("ㅎ"),
-                .read(Word("하마", "hippo", "hipopótamo")),
+                .read(Word("하마", "hippo")),
                 grow("ㅑ"), grow("ㅛ"),
-                .read(Word("요가", "yoga", "yoga")),
+                .read(Word("요가", "yoga")),
                 grow("ㅕ"), grow("ㅠ"),
-                .read(Word("여기", "here", "aquí")),
-                .read(Word("유머", "humor", "humor")),
-                .build(Word("주스", "juice", "jugo")),
+                .read(Word("여기", "here")),
+                .read(Word("유머", "humor")),
+                .build(Word("주스", "juice")),
                 .write("ㅎ")
                ]))
-        list.append(Lesson(day: 5, title: Line("Doubles", "Dobles"),
+        list.append(Lesson(day: 5, title: Line("Doubles"),
                newLetters: Array("ㄲㅃㄸㅆㅉㅐㅔㅒㅖ"),
                steps: [
                 .meet("ㄲ"),
-                .read(Word("토끼", "rabbit", "conejo")),
+                .read(Word("토끼", "rabbit")),
                 .meet("ㅃ"),
-                .build(Word("아빠", "dad", "papá")),
+                .build(Word("아빠", "dad")),
                 .meet("ㄸ"),
-                .read(Word("또", "again", "otra vez")),
+                .read(Word("또", "again")),
                 .meet("ㅆ"), .meet("ㅉ"),
-                .read(Word("쓰다", "to write", "escribir")),
+                .read(Word("쓰다", "to write")),
                 .meet("ㅐ"), .meet("ㅔ"),
-                .build(Word("메뉴", "menu", "menú")),
-                .read(Word("카메라", "camera", "cámara")),
-                .read(Word("테니스", "tennis", "tenis")),
+                .build(Word("메뉴", "menu")),
+                .read(Word("카메라", "camera")),
+                .read(Word("테니스", "tennis")),
                 .meet("ㅒ"), .meet("ㅖ"),
-                .read(Word("얘기", "chat", "charla")),
-                .read(Word("시계", "clock", "reloj")),
-                .read(Word("찌개", "stew", "guiso")),
+                .read(Word("얘기", "chat")),
+                .read(Word("시계", "clock")),
+                .read(Word("찌개", "stew")),
                 .write("ㅔ")
                ]))
-        list.append(Lesson(day: 6, title: Line("Two vowels, one seat", "Dos vocales, un asiento"),
+        list.append(Lesson(day: 6, title: Line("Two vowels, one seat"),
                newLetters: Array("ㅘㅝㅟㅚㅙㅞㅢ"),
                steps: [
                 .meet("ㅘ"),
-                .build(Word("사과", "apple", "manzana")),
+                .build(Word("사과", "apple")),
                 .meet("ㅝ"),
-                .read(Word("샤워", "shower", "ducha")),
+                .read(Word("샤워", "shower")),
                 .meet("ㅟ"),
-                .read(Word("귀", "ear", "oreja")),
+                .read(Word("귀", "ear")),
                 .meet("ㅚ"),
-                .read(Word("회사", "company", "empresa")),
+                .read(Word("회사", "company")),
                 .meet("ㅙ"),
-                .read(Word("돼지", "pig", "cerdo")),
+                .read(Word("돼지", "pig")),
                 .meet("ㅞ"),
-                .read(Word("스웨터", "sweater", "suéter")),
+                .read(Word("스웨터", "sweater")),
                 .meet("ㅢ"),
-                .read(Word("의사", "doctor", "médico")),
-                .read(Word("와이파이", "Wi-Fi", "wifi")),
+                .read(Word("의사", "doctor")),
+                .read(Word("와이파이", "Wi-Fi")),
                 .write("ㅘ")
                ]))
-        list.append(Lesson(day: 7, title: Line("The bottom seat", "El asiento de abajo"),
+        list.append(Lesson(day: 7, title: Line("The bottom seat"),
                newLetters: [],
                steps: [
                 .info(.batchim),
-                .build(Word("한글", "Hangul", "hangul")),
-                .read(Word("김치", "kimchi", "kimchi")),
-                .build(Word("컵", "cup", "taza")),
-                .read(Word("서울", "Seoul", "Seúl")),
-                .read(Word("한국", "Korea", "Corea")),
-                .read(Word("밥", "rice", "arroz")),
-                .read(Word("아이스크림", "ice cream", "helado"))
+                .build(Word("한글", "Hangul")),
+                .read(Word("김치", "kimchi")),
+                .build(Word("컵", "cup")),
+                .read(Word("서울", "Seoul")),
+                .read(Word("한국", "Korea")),
+                .read(Word("밥", "rice")),
+                .read(Word("아이스크림", "ice cream"))
                ]))
         return list
     }
@@ -248,35 +247,35 @@ public enum Course {
     }
 
     public static let packs: [ReadingPack] = [
-        ReadingPack(id: "signs", title: Line("Signs", "Letreros"), words: [
-            Word("출구", "exit", "salida"),
-            Word("입구", "entrance", "entrada"),
-            Word("화장실", "restroom", "baño"),
-            Word("약국", "pharmacy", "farmacia"),
-            Word("은행", "bank", "banco"),
-            Word("편의점", "convenience store", "tienda de conveniencia"),
-            Word("지하철", "subway", "metro"),
-            Word("카페", "café", "cafetería")
+        ReadingPack(id: "signs", title: Line("Signs"), words: [
+            Word("출구", "exit"),
+            Word("입구", "entrance"),
+            Word("화장실", "restroom"),
+            Word("약국", "pharmacy"),
+            Word("은행", "bank"),
+            Word("편의점", "convenience store"),
+            Word("지하철", "subway"),
+            Word("카페", "café")
         ]),
-        ReadingPack(id: "menus", title: Line("Menus", "Menús"), words: [
-            Word("비빔밥", "bibimbap", "bibimbap"),
-            Word("김밥", "gimbap", "gimbap"),
-            Word("라면", "ramyeon noodles", "fideos ramyeon"),
-            Word("불고기", "bulgogi", "bulgogi"),
-            Word("만두", "mandu dumplings", "dumplings mandu"),
-            Word("치킨", "fried chicken", "pollo frito"),
-            Word("맥주", "beer", "cerveza"),
-            Word("물", "water", "agua")
+        ReadingPack(id: "menus", title: Line("Menus"), words: [
+            Word("비빔밥", "bibimbap"),
+            Word("김밥", "gimbap"),
+            Word("라면", "ramyeon noodles"),
+            Word("불고기", "bulgogi"),
+            Word("만두", "mandu dumplings"),
+            Word("치킨", "fried chicken"),
+            Word("맥주", "beer"),
+            Word("물", "water")
         ]),
-        ReadingPack(id: "names", title: Line("Names and places", "Nombres y lugares"), words: [
-            Word("서울", "Seoul", "Seúl"),
-            Word("부산", "Busan", "Busan"),
-            Word("제주", "Jeju", "Jeju"),
-            Word("인천", "Incheon", "Incheon"),
-            Word("김", "Kim, a family name", "Kim, un apellido"),
-            Word("이", "Lee, a family name", "Lee, un apellido"),
-            Word("박", "Park, a family name", "Park, un apellido"),
-            Word("최", "Choi, a family name", "Choi, un apellido")
+        ReadingPack(id: "names", title: Line("Names and places"), words: [
+            Word("서울", "Seoul"),
+            Word("부산", "Busan"),
+            Word("제주", "Jeju"),
+            Word("인천", "Incheon"),
+            Word("김", "Kim, a family name"),
+            Word("이", "Lee, a family name"),
+            Word("박", "Park, a family name"),
+            Word("최", "Choi, a family name")
         ])
     ]
 
