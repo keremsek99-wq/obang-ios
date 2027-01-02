@@ -38,7 +38,7 @@ struct NameEntryView: View {
                 .foregroundStyle(Palette.gray)
                 .padding(.top, 30)
 
-            TextField("Sofia", text: $name)
+            TextField(L.t("Sofia"), text: $name)
                 .font(Face.ui(24))
                 .foregroundStyle(Palette.ink)
                 .textInputAutocapitalization(.words)

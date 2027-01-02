@@ -249,7 +249,8 @@ final class ObangKitTests: XCTestCase {
         XCTAssertEqual(Lang.pick(["en-GB", "es-ES"]), .en)
         // The first preferred language the app is written in, not only the first in the list.
         XCTAssertEqual(Lang.pick(["fr-FR", "es-419", "en"]), .es)
-        XCTAssertEqual(Lang.pick(["ja-JP"]), .en)
+        XCTAssertEqual(Lang.pick(["ja-JP", "en-US"]), .ja)
+        XCTAssertEqual(Lang.pick(["de-DE"]), .en)
         XCTAssertEqual(Lang.pick([]), .en)
         // A language is matched by its own code, not by a word that starts the same way.
         XCTAssertEqual(Lang.pick(["est"]), .en)
@@ -258,6 +259,39 @@ final class ObangKitTests: XCTestCase {
             // The usage counts take two or three lower-case letters.
             XCTAssertTrue((2...3).contains(lang.code.count) && lang.code.allSatisfy { $0 >= "a" && $0 <= "z" })
         }
+    }
+
+    /// The kana table of the Korean loanword rules for Japanese. The same cases pass in
+    /// scripts/names/japanese_rules.py, where the rules were first written.
+    func testAJapaneseNameIsSpelledFromItsKana() {
+        let cases = """
+        たなか=다나카 さくら=사쿠라 はると=하루토 ゆい=유이 しょうた=쇼타 ゆうき=유키 けいこ=게이코 りょう=료
+        じゅんいち=준이치 しんや=신야 てつや=데쓰야 ちひろ=지히로 つばさ=쓰바사 かずき=가즈키 みづき=미즈키
+        ふみや=후미야 きょうこ=교코 いっせい=잇세이 てっぺい=뎃페이 れん=렌 こうへい=고헤이 とおる=도루 まあや=마야
+        けいいち=게이이치 おおたに=오타니 あつし=아쓰시 しゅん=슌 じゅり=주리 あおい=아오이 だいすけ=다이스케
+        サクラ=사쿠라 エマ=에마 ジョン=존 ティナ=티나 ソフィア=소피아 ユーキ=유키 ウィル=위루 シェリー=셰리
+        Tanaka=다나카 Shota=쇼타 Shouta=쇼타 Syouta=쇼타 Yuki=유키 Yuuki=유키 Yūki=유키 Keiko=게이코 Ryo=료
+        Junichi=준이치 Jun'ichi=준이치 Shinya=신야 Tetsuya=데쓰야 Chihiro=지히로 Tsubasa=쓰바사 Kyoko=교코
+        Issei=잇세이 Teppei=뎃페이 Kohei=고헤이 Tooru=도루 Ohtani=오타니 Jumpei=준페이 Junpei=준페이 Kenta=겐타
+        Daichi=다이치 Keiichi=게이이치 Shinichiro=신이치로 Naomi=나오미 Anna=안나 Takeshi=다케시 Matcha=맛차
+        """
+        for pair in cases.split(whereSeparator: { $0 == " " || $0 == "\n" }) {
+            let sides = pair.split(separator: "=")
+            XCTAssertEqual(NameSpelling.hangul(for: String(sides[0]), reading: .japanese), String(sides[1]), String(pair))
+        }
+        // Latin letters that are not romaji are a name from elsewhere and go the usual way, by the lists.
+        XCTAssertNil(NameSpelling.japanese("Emma"))
+        XCTAssertNil(NameSpelling.japanese("Lisa"))
+        XCTAssertNil(NameSpelling.japanese("George"))
+        XCTAssertEqual(NameSpelling.hangul(for: "Emma", reading: .japanese), "엠마")
+        XCTAssertEqual(NameSpelling.hangul(for: "Lisa", reading: .japanese), "리사")
+        // Kanji has no single reading, so it is not spelled; the name screen asks for kana.
+        XCTAssertNil(NameSpelling.hangul(for: "山田", reading: .japanese))
+        XCTAssertNil(NameSpelling.hangul(for: "山田はると", reading: .japanese))
+        // Kana is only read as Japanese by a reader of Japanese.
+        XCTAssertNil(NameSpelling.hangul(for: "さくら", reading: .english))
+        // The first word only, as for every name.
+        XCTAssertEqual(NameSpelling.hangul(for: "はると たなか", reading: .japanese), "하루토")
     }
 
     func testTextIsLookedUpByItsEnglishForm() {
@@ -294,6 +328,7 @@ final class ObangKitTests: XCTestCase {
     func testANameIsReadInTheLanguageOfItsReader() {
         XCTAssertEqual(Lang.en.nameReading, .english)
         XCTAssertEqual(Lang.es.nameReading, .spanish)
+        XCTAssertEqual(Lang.ja.nameReading, .japanese)
         XCTAssertEqual(NameSpelling.hangul(for: "David", reading: .english), "데이비드")
         XCTAssertEqual(NameSpelling.hangul(for: "David", reading: .spanish), "다비드")
         for reading in NameReading.allCases {

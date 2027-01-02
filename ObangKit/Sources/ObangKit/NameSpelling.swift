@@ -15,6 +15,9 @@ public enum NameSpelling {
         // A name typed in Korean is used as it is.
         let typed = trimmed.filter { Syllable.isBlock($0) }
         if !typed.isEmpty { return String(typed.prefix(maxBlocks)) }
+        // A reader of Japanese types kana or romaji, which say how the name is read. Anything else they type
+        // in Latin letters (Emma, Lisa) goes the usual way below.
+        if reading == .japanese, let fromKana = japanese(trimmed) { return fromKana }
         let key = normalize(trimmed)
         guard !key.isEmpty else { return nil }
         let steps = plan(for: reading)
@@ -46,6 +49,9 @@ public enum NameSpelling {
             return ReadingPlan(readings: [:], usesEnglishSoundList: true, rules: { transliterate($0) })
         case .spanish:
             return ReadingPlan(readings: knownSpanish, usesEnglishSoundList: false, rules: { transliterateSpanish($0) })
+        case .japanese:
+            // Only for Latin letters that are not romaji: a name from elsewhere, read as in English.
+            return ReadingPlan(readings: [:], usesEnglishSoundList: true, rules: { transliterate($0) })
         }
     }
 
