@@ -23,6 +23,13 @@ by a script and is in the studio's "Obang Korean check" sheet.
   against the rules and found no clear error. It marked about twenty as open to argument; four of those now have
   the rule form (Isaiah 아이제이어, Denise 더니즈, Renee 러네이, Gabrielle 개브리엘) and the rest are listed below.
 
+- **The bot's third read** (commit 35f6ebb), against the rules:
+  - the 67 names added to the checked lists: 52 right, 12 open to argument, 3 wrong. Earline and Veda went back
+    to the dictionary's reading (얼라인, 베이다). Marcie stays 마시: the bot proposed 마르시, but the rule drops an r
+    that no vowel follows, as in Mark 마크 and Marcia 마샤, which the bot accepted.
+  - the 243 most common names of the long list: none wrong, 6 open to argument.
+  - 48 names on no list, spelled by the English sound rules: 16 wrong, 9 open to argument, 23 right.
+
 ## Names that keep the spelling in common use
 
 These are spelled the way Koreans usually write the name, not the way the loanword rule would give. The rule
@@ -38,6 +45,7 @@ Alex 알렉스 (앨릭스), Elizabeth 엘리자베스 (일리저버스), Natalie
 
 The bot also questioned Angelina, Gary, Genesis, Teresa and Theresa, Violet, Tristan, Brooklyn and, in Spanish,
 Brian 브라이안. They are unchanged: for each, the listed spelling and the alternative are both in use.
+Mathew is spelled 매튜 like Matthew, so the two spellings of one name do not read differently.
 
 ## Changed
 
@@ -54,14 +62,20 @@ Brian 브라이안. They are unchanged: for each, the listed spelling and the al
   Spanish. A test checks that these rules and the Spanish lists agree on every name but four that are not
   spelled the Spanish way.
 
-- **A long list built from how names are said** (02.01.2027): 3,036 more names in
+- **A long list built from how names are said** (02.01.2027): about 3,000 more names in
   `ObangKit/Sources/ObangKit/NameListsBySound.swift`, written by `scripts/names/build_by_sound.py`. The names are
   given names in the United States (the 1990 census files and the yearly top 1,000 baby names up to 2016). Each is
   spelled from its pronunciation in the CMU Pronouncing Dictionary by the loanword rules for English; names ending
   in o are spelled by the Spanish rules. Reason: the bot read the English sound rules' output for 46 names on no
   list and found 22 wrong and 6 open to argument. Letters alone do not say how an English name is pronounced; a
   pronunciation does. The list is used last, and only when the app is in English.
-- **67 more names on the checked lists**: the 26 corrected names of that sample, and 41 names the author found
+- **The checked lists grew again, to 1,556 names** (third commit of 02.01.2027). Added: the 16 names the bot
+  found wrong in the rules' sample, 15 names of the long list the author found wrong while looking up other
+  names (Jamar, Brodie, Annabelle, Malik, Kobe and others), and about 690 names of the United States rankings
+  that the dictionary does not have, mostly newer spellings of names already listed (Katelyn, Jaxson,
+  Kayleigh, Everleigh) and Spanish names in their Spanish reading (Esmeralda, Yadira). They were written from
+  the author's knowledge of how each name is said. **The bot has not read them yet.**
+- **67 names were added before that**: the 26 corrected names of that sample, and 41 names the author found
   wrong while reading the long list (Sasha, Dante, Leila, Angelo, Moses and others). The long list was also
   searched for spellings that contain a Korean swear word; two were found and respelled (Canyon, Kenyon).
 - **The English sound rules** got small fixes for the names still left to them: first letters that are not
@@ -86,10 +100,10 @@ Whose names are covered, before and after the long list:
 
 | Group | Checked lists | With the long list | The source stops at |
 |---|---|---|---|
-| Babies born in the United States 1985 to 2008 | 62.1% | 74.4% | 79.7% |
-| Men, 1990 census | 75.0% | 89.7% | 90.1% |
-| Women, 1990 census | 60.2% | 85.1% | 89.9% |
-| Names in the yearly top 1,000, 2009 to 2016 | 713 of 2,386 | 1,659 of 2,386 | |
+| Babies born in the United States 1985 to 2008 | 66.9% | 79.0% | 79.7% |
+| Men, 1990 census | 75.2% | 89.9% | 90.1% |
+| Women, 1990 census | 61.4% | 86.1% | 89.9% |
+| Names in the yearly top 1,000, 2009 to 2016 | 1,233 of 2,386 | 2,166 of 2,386 | |
 
 The first three rows count people, the last counts names. The sources list only the most common names, so the
 last column is the most any list could reach with them.
@@ -105,7 +119,8 @@ last column is the most any list could reach with them.
 - Whether the letter notes and the glosses (가 "go!", 키 "key", 얘기 "chat") sound natural.
 - The names on the checked lists were written from the author's knowledge of the rules, not copied from a
   published list.
-- The long list is not checked name by name, and about one spelling in twelve is expected to be wrong. Names
+- The long list is not checked name by name. The author's reading suggests about one spelling in twelve is
+  wrong; the bot found none wrong among the 243 most common, so the errors sit further down the list. Names
   from other languages are the weak spot: the dictionary gives them an American reading (Anita 어니타, Katrina
   커트리나), and Japanese names ending in ko are left out.
 - A reader of Spanish does not get the long list. A name on no checked list is spelled by the Spanish sound
@@ -115,6 +130,11 @@ last column is the most any list could reach with them.
   (`REVIEW-NAME-EN`, `REVIEW-NAME-ES`).
 - About one baby in five born 1985 to 2008 has a name outside the yearly top 1,000, and the lists cannot reach
   those names from these sources.
+- The English screen is also what a reader of any other language sees. The English sound rules therefore keep
+  the plain vowels (a as 아), which suit most of the world's names, and leave English names to the lists. One
+  rule goes the other way: a last e after a consonant is not written (Nadine 나딘). That is wrong for names
+  from languages that say it (Hande, Heike, Salvatore). No data says which group is larger among people whose
+  name is on no list.
 - The voice. It is the iPhone's Korean text-to-speech.
 
 ## Sources of the long list

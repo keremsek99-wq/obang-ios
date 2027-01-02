@@ -279,14 +279,15 @@ final class ObangKitTests: XCTestCase {
     }
 
     /// Not a check of correctness: prints how the sound rules spell names that are on no list, in both
-    /// languages, so the output can be read in the CI log and reviewed by a person.
+    /// languages, so the output can be read in the CI log and reviewed by a person. The English names are a
+    /// random draw from the names of the United States rankings that no list has yet.
     func testPrintsRuleSpellingsForReview() {
-        let english = ["adalynn", "annika", "ansel", "aurelia", "barnaby", "bartholomew", "bodhi", "brynlee",
-                       "calloway", "cassius", "cormac", "crispin", "emberly", "evander", "everleigh", "ewan",
-                       "fergus", "greer", "hamish", "ignatius", "jaxson", "jaxton", "kairo", "kehlani", "lazarus",
-                       "ledger", "leopold", "linus", "maren", "montgomery", "navy", "niamh", "novah", "oaklynn",
-                       "onyx", "paislee", "persephone", "philippa", "raelynn", "rhiannon", "saoirse", "seraphina",
-                       "soren", "tamsin", "torin", "wrenley", "zayden", "zephyr"]
+        let english = ["aliana", "antione", "antionette", "arly", "azaria", "britny", "casie", "codey",
+                       "corrine", "darell", "dariana", "dereck", "devonta", "donta", "eleni", "itzel",
+                       "jaslene", "jaylyn", "jencarlos", "jonatan", "kamren", "karrie", "karyme", "krish",
+                       "kyan", "latifah", "lidia", "maren", "markita", "micayla", "miguelangel", "misti",
+                       "nikko", "richelle", "riya", "shanae", "shavonne", "stephenie", "talen", "tana",
+                       "tavon", "trae", "trevin", "treyton", "tyreek", "tyrek", "tyrel", "venessa"]
         let spanish = ["adan", "anahi", "aldo", "baltazar", "camilo", "citlali", "dayana", "eloy", "fausto", "genaro",
                        "heriberto", "horacio", "itzel", "jacinto", "lazaro", "lisandro", "macario", "nayeli", "nicanor",
                        "pascual", "refugio", "reynaldo", "rigoberto", "rosendo", "socorro", "tadeo", "ubaldo",
