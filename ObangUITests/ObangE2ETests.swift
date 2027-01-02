@@ -178,6 +178,46 @@ final class ObangE2ETests: XCTestCase {
         shot("41-ask-to-buy-approved")
     }
 
+    /// The payment sheet belongs to the system, not to the app. The test taps its Cancel when it can reach it,
+    /// and is skipped, with a picture of what was on screen, when it cannot.
+    func test07CancellingThePaymentLeavesTheOfferOpen() throws {
+        session.disableDialogs = false
+        launch("payment-cancelled", seedDays: 2)
+        openTheOfferFromTheMap()
+        waitFor(priceButton(), "the offer")
+        priceButton().tap()
+
+        let hosts = [app!, XCUIApplication(bundleIdentifier: "com.apple.springboard")]
+        var cancel: XCUIElement?
+        let deadline = Date().addingTimeInterval(20)
+        search: while Date() < deadline {
+            for host in hosts {
+                let candidate = host.buttons["Cancel"]
+                if candidate.exists {
+                    cancel = candidate
+                    break search
+                }
+            }
+            pause(0.5)
+        }
+        shot("50-payment-sheet")
+        guard let cancel else {
+            let seen = hosts[1].buttons.allElementsBoundByIndex.prefix(40).map { $0.label }.joined(separator: "\n")
+            let attachment = XCTAttachment(string: "BUTTONS THE SYSTEM SHOWED\n" + seen)
+            attachment.name = "payment-sheet-buttons"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            throw XCTSkip("The payment sheet has no Cancel button these tests can reach.")
+        }
+        cancel.tap()
+        waitFor(app.staticTexts["One-time purchase. No subscription."], "the usual line, after cancelling")
+        XCTAssertTrue(priceButton().exists, "the offer should still be there")
+        shot("51-payment-cancelled")
+
+        app.buttons["Back to the map"].tap()
+        waitFor(app.buttons["Unlock day 3"], "the map, still locked")
+    }
+
     // MARK: Helpers
 
     private func launch(_ label: String, seedDays: Int = 0) {
