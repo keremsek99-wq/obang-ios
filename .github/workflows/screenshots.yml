@@ -11,6 +11,12 @@ on:
 permissions:
   contents: write
 
+# One run a branch: a newer push replaces a run that is still waiting or running. A run holds a macOS runner for
+# about a quarter of an hour, and several in a row kept the other workflows waiting until they were cancelled.
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   shots:
     runs-on: macos-15
