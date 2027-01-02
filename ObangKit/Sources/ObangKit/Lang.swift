@@ -12,6 +12,7 @@ import Foundation
 public enum Lang: String, CaseIterable, Sendable {
     case en
     case es
+    case ja
 
     /// The two or three letters sent with the anonymous usage counts.
     public var code: String { rawValue }
@@ -21,6 +22,7 @@ public enum Lang: String, CaseIterable, Sendable {
         switch self {
         case .en: return .english
         case .es: return .spanish
+        case .ja: return .japanese
         }
     }
 
@@ -45,4 +47,6 @@ public enum Lang: String, CaseIterable, Sendable {
 public enum NameReading: String, CaseIterable, Sendable {
     case english
     case spanish
+    /// The name is typed in kana or romaji and spelled from the kana; see NameSpelling+Japanese.swift.
+    case japanese
 }

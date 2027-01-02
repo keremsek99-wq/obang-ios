@@ -150,6 +150,34 @@ last column is the most any list could reach with them.
   name is on no list.
 - The voice. It is the iPhone's Korean text-to-speech.
 
+## Japanese names (for the Japanese interface, not in 1.0)
+
+A reader of Japanese types a name in kana or in romaji, and the name is spelled from the kana by the kana table
+of the Korean loanword rules for Japanese (`NameSpelling+Japanese.swift`). No list is involved.
+
+- The first sound takes the plain letter and the same sound later the aspirated one: たなか 다나카, けんた 겐타,
+  ちひろ 지히로. This is the rule form; Korean fans often write 타나카, 켄타.
+- つ is 쓰, す is 스, ず and づ are 즈, ふ is 후. Long vowels are not written (ゆうき 유키, おおたに 오타니);
+  えい stays 에이. ん is a final ㄴ, っ a final ㅅ.
+- Romaji in both spellings (shi and si, tsu and tu, ja and zya), with or without the apostrophe of Jun'ichi.
+
+The bot read the 69 names of the tests and 14 more of its own against the kana table: all as the rule gives,
+but for Inoue, which is fixed. The author checked 123 names in the script the rules were first written in
+(`scripts/names/japanese_rules.py`), 81 of them again in the Swift tests. The expected spellings are a reading
+of the table, not a published list.
+
+Known limits:
+- Kanji is not spelled, because one kanji name has several readings. The name screen asks for kana.
+- A long vowel that is really two sounds across the parts of a name is dropped too, except in the two patterns
+  the rules know: まつうら 마쓰우라 and いのうえ 이노우에.
+- The old Hepburn mm for んま (Homma) is not read as Japanese, because Emma and Gemma would be too. Honma gives
+  혼마.
+- Romaji cannot show everything kana does. An n before a vowel is read as な, に, ぬ, ね, の except in the
+  patterns of Shin'ya and Jun'ichi.
+- Latin letters that happen to be romaji are read as Japanese: Karen 가렌, Joe 조에. A name that is not romaji
+  (Emma, Lisa) is spelled by the lists, as in English.
+- A foreign name typed in katakana gets the spelling of its katakana: マイケル 마이케루.
+
 ## Sources of the long list
 
 - Pronunciations: the CMU Pronouncing Dictionary (Carnegie Mellon University, BSD-style licence), through the

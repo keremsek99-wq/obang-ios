@@ -54,6 +54,7 @@ enum CatalogES {
         "Your name,\nin Korean.": "Tu nombre,\nen coreano.",
         "Type it. Stamp it. Learn to read it.": "Escríbelo. Séllalo. Aprende a leerlo.",
         "YOUR NAME": "TU NOMBRE",
+        "Sofia": "Sofia",
         "Your name": "Tu nombre",
         "Make my seal": "Hacer mi sello",
         "Use letters, for example Sofia.": "Usa letras, por ejemplo Sofia.",
