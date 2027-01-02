@@ -274,6 +274,8 @@ final class ObangKitTests: XCTestCase {
         Junichi=준이치 Jun'ichi=준이치 Shinya=신야 Tetsuya=데쓰야 Chihiro=지히로 Tsubasa=쓰바사 Kyoko=교코
         Issei=잇세이 Teppei=뎃페이 Kohei=고헤이 Tooru=도루 Ohtani=오타니 Jumpei=준페이 Junpei=준페이 Kenta=겐타
         Daichi=다이치 Keiichi=게이이치 Shinichiro=신이치로 Naomi=나오미 Anna=안나 Takeshi=다케시 Matcha=맛차
+        いのうえ=이노우에 Inoue=이노우에 まつうら=마쓰우라 Matsuura=마쓰우라 こうえい=고에이 ふじい=후지
+        すずき=스즈키 たかはし=다카하시 さとう=사토 Kentarou=겐타로 Shimbashi=신바시 Honma=혼마
         """
         for pair in cases.split(whereSeparator: { $0 == " " || $0 == "\n" }) {
             let sides = pair.split(separator: "=")

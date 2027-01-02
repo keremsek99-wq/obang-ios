@@ -6,7 +6,8 @@ import Foundation
 ///
 /// - The first sound of the name takes the plain letter (가, 다, 지); the same sound later takes the aspirated
 ///   one (카, 타, 치).
-/// - Long vowels are not written: ゆうき 유키, おおたに 오타니. えい stays 에이.
+/// - Long vowels are not written: ゆうき 유키, おおたに 오타니. えい stays 에이. Two patterns keep a u that
+///   is a sound of its own: まつうら 마쓰우라 and いのうえ 이노우에.
 /// - ん is a final ㄴ and っ a final ㅅ: れん 렌, いっせい 잇세이.
 /// - Kanji cannot be spelled, because one kanji name has several readings. The name screen asks for kana.
 ///
@@ -312,14 +313,21 @@ extension NameSpelling {
     static func hangulFromMorae(_ morae: [Mora]) -> String {
         // Long vowels are not written.
         var kept: [Mora] = []
-        for mora in morae {
+        for (index, mora) in morae.enumerated() {
             if mora.kind == .long { continue }
             if mora.isBareVowel, let before = kept.last, before.kind == .sound {
+                let next: Mora? = index + 1 < morae.count ? morae[index + 1] : nil
                 let afterEi = mora.vowel == "i" && before.isBareVowel && kept.count >= 2
                     && kept[kept.count - 2].kind == .sound && kept[kept.count - 2].vowel == "e"
                 let sameVowel = before.vowel == mora.vowel && !afterEi
                 let longO = before.vowel == "o" && mora.vowel == "u"
-                if sameVowel || longO { continue }
+                // Two places where a u after u or o is a sound of its own: つ + う (まつうら 마쓰우라)
+                // and の + うえ (いのうえ 이노우에).
+                let afterTsu = mora.vowel == "u" && before.consonant == "t" && before.glide.isEmpty
+                    && before.vowel == "u" && !before.plain
+                let beforeUe = mora.vowel == "u" && before.consonant == "n" && before.glide.isEmpty
+                    && before.vowel == "o" && next?.isBareVowel == true && next?.vowel == "e"
+                if (sameVowel || longO) && !afterTsu && !beforeUe { continue }
             }
             kept.append(mora)
         }

@@ -161,14 +161,17 @@ of the Korean loanword rules for Japanese (`NameSpelling+Japanese.swift`). No li
   えい stays 에이. ん is a final ㄴ, っ a final ㅅ.
 - Romaji in both spellings (shi and si, tsu and tu, ja and zya), with or without the apostrophe of Jun'ichi.
 
-Checked: 110 names in the script the rules were first written in (`scripts/names/japanese_rules.py`), 69 of them
-again in the Swift tests. The expected spellings are the author's reading of the table, not a published list, and
-the bot has not read them yet.
+The bot read the 69 names of the tests and 14 more of its own against the kana table: all as the rule gives,
+but for Inoue, which is fixed. The author checked 123 names in the script the rules were first written in
+(`scripts/names/japanese_rules.py`), 81 of them again in the Swift tests. The expected spellings are a reading
+of the table, not a published list.
 
 Known limits:
 - Kanji is not spelled, because one kanji name has several readings. The name screen asks for kana.
-- A long vowel that is really two sounds across the parts of a name is dropped too: まつうら gives 마쓰라, where
-  the rule form is 마쓰우라. This is rare in given names.
+- A long vowel that is really two sounds across the parts of a name is dropped too, except in the two patterns
+  the rules know: まつうら 마쓰우라 and いのうえ 이노우에.
+- The old Hepburn mm for んま (Homma) is not read as Japanese, because Emma and Gemma would be too. Honma gives
+  혼마.
 - Romaji cannot show everything kana does. An n before a vowel is read as な, に, ぬ, ね, の except in the
   patterns of Shin'ya and Jun'ichi.
 - Latin letters that happen to be romaji are read as Japanese: Karen 가렌, Joe 조에. A name that is not romaji

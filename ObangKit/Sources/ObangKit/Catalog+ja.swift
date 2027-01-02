@@ -78,7 +78,7 @@ enum CatalogJA {
         "Not now": "今はしない",
         "Waiting for approval.": "承認待ちです。",
         "The App Store is not reachable right now.": "現在、App Storeに接続できません。",
-        "One-time purchase. No subscription.": "買い切り。サブスクリプションなし。",
+        "One-time purchase. No subscription.": "買い切り。サブスクなし。",
         // Obang/Features/ReminderTimeView.swift
         "Morning": "朝",
         "8 am": "8:00",
@@ -193,7 +193,7 @@ enum CatalogJA {
         // ObangKit/Sources/ObangKit/Course.swift
         "go!": "行け！",
         "key": "鍵",
-        "parka": "防寒ジャケット",
+        "parka": "パーカー",
         "tree": "木",
         "sofa": "ソファ",
         "ski": "スキー",

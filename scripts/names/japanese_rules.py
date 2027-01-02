@@ -105,13 +105,18 @@ PLAIN = {"": "ㅇ", "k": "ㅋ", "g": "ㄱ", "s": "ㅅ", "z": "ㅈ", "t": "ㅌ", 
 def hangul_from_morae(morae):
     # long vowels are not written
     kept = []
-    for m in morae:
+    for index, m in enumerate(morae):
         if m == ["-"]: continue
         if len(m) == 4 and m[0] == "" and m[1] == "" and kept and len(kept[-1]) == 4:
             p = kept[-1]
+            nxt = morae[index + 1] if index + 1 < len(morae) else None
             same = p[2] == m[2]
             after_ei = (m[2] == "i" and p[0] == "" and p[1] == "" and len(kept) >= 2 and len(kept[-2]) == 4 and kept[-2][2] == "e")
-            if (same and not after_ei) or (p[2] == "o" and m[2] == "u"): continue
+            # Two places where a u after u or o is a sound of its own: つ + う (まつうら) and の + うえ (いのうえ).
+            after_tsu = m[2] == "u" and p[:3] == ["t", "", "u"] and not p[3]
+            before_ue = (m[2] == "u" and p[:3] == ["n", "", "o"] and nxt is not None and len(nxt) == 4
+                         and nxt[:3] == ["", "", "e"])
+            if not (after_tsu or before_ue) and ((same and not after_ei) or (p[2] == "o" and m[2] == "u")): continue
         kept.append(m)
     blocks = []
     for index, m in enumerate(kept):
@@ -161,7 +166,7 @@ if __name__ == "__main__":
         first = re.split(r"[ \-]", raw.strip())[0].lower()
         folded = "".join(ch for ch in unicodedata.normalize("NFD", first) if not unicodedata.combining(ch))
         return "".join(ch for ch in folded if "a" <= ch <= "z" or ch == "'")
-    tests = """たなか 다나카|さくら 사쿠라|はると 하루토|ゆい 유이|しょうた 쇼타|ゆうき 유키|けいこ 게이코|りょう 료|じゅんいち 준이치|しんや 신야|てつや 데쓰야|ちひろ 지히로|つばさ 쓰바사|かずき 가즈키|みづき 미즈키|ふみや 후미야|きょうこ 교코|ひゃくた 햐쿠타|いっせい 잇세이|てっぺい 뎃페이|れん 렌|こうへい 고헤이|とおる 도루|まあや 마야|けいいち 게이이치|いいだ 이다|おおたに 오타니|あつし 아쓰시|なつみ 나쓰미|しゅん 슌|じゅり 주리|みゆ 미유|ひなた 히나타|あおい 아오이|そうた 소타|サクラ 사쿠라|エマ 에마|ジョン 존|リサ 리사|ティナ 티나|ソフィア 소피아|マイケル 마이케루|ユーキ 유키|Tanaka 다나카|Sakura 사쿠라|Haruto 하루토|Shota 쇼타|Shouta 쇼타|Syouta 쇼타|Yuki 유키|Yuuki 유키|Yūki 유키|Keiko 게이코|Ryo 료|Ryou 료|Junichi 준이치|Jun'ichi 준이치|Shinya 신야|Tetsuya 데쓰야|Chihiro 지히로|Tsubasa 쓰바사|Kazuki 가즈키|Kyoko 교코|Issei 잇세이|Teppei 뎃페이|Ren 렌|Kohei 고헤이|Kouhei 고헤이|Toru 도루|Tooru 도루|Ohtani 오타니|Atsushi 아쓰시|Shun 슌|Juri 주리|Jumpei 준페이|Junpei 준페이|Kenta 겐타|Daichi 다이치|Hina 히나|Sofia 소피아|Keiichi 게이이치|Shinichiro 신이치로|Naomi 나오미|Mei 메이|Anna 안나|Chiaki 지아키|Fumiya 후미야|Jiro 지로|Hanako 하나코|Takeshi 다케시|Matcha 맛차|Emma None|Gemma None|Sarra None|Lisa None|George None|Thomas None|David None|Kerem None|山田 None|ちゃ 자|きょうへい 교헤이|ぎんじ 긴지|だいすけ 다이스케|まつうら 마쓰라|ゔぃくとる 비쿠토루|ウィル 위루|シェリー 셰리|ジェーン 젠|チェ 제"""
+    tests = """たなか 다나카|さくら 사쿠라|はると 하루토|ゆい 유이|しょうた 쇼타|ゆうき 유키|けいこ 게이코|りょう 료|じゅんいち 준이치|しんや 신야|てつや 데쓰야|ちひろ 지히로|つばさ 쓰바사|かずき 가즈키|みづき 미즈키|ふみや 후미야|きょうこ 교코|ひゃくた 햐쿠타|いっせい 잇세이|てっぺい 뎃페이|れん 렌|こうへい 고헤이|とおる 도루|まあや 마야|けいいち 게이이치|いいだ 이다|おおたに 오타니|あつし 아쓰시|なつみ 나쓰미|しゅん 슌|じゅり 주리|みゆ 미유|ひなた 히나타|あおい 아오이|そうた 소타|サクラ 사쿠라|エマ 에마|ジョン 존|リサ 리사|ティナ 티나|ソフィア 소피아|マイケル 마이케루|ユーキ 유키|Tanaka 다나카|Sakura 사쿠라|Haruto 하루토|Shota 쇼타|Shouta 쇼타|Syouta 쇼타|Yuki 유키|Yuuki 유키|Yūki 유키|Keiko 게이코|Ryo 료|Ryou 료|Junichi 준이치|Jun'ichi 준이치|Shinya 신야|Tetsuya 데쓰야|Chihiro 지히로|Tsubasa 쓰바사|Kazuki 가즈키|Kyoko 교코|Issei 잇세이|Teppei 뎃페이|Ren 렌|Kohei 고헤이|Kouhei 고헤이|Toru 도루|Tooru 도루|Ohtani 오타니|Atsushi 아쓰시|Shun 슌|Juri 주리|Jumpei 준페이|Junpei 준페이|Kenta 겐타|Daichi 다이치|Hina 히나|Sofia 소피아|Keiichi 게이이치|Shinichiro 신이치로|Naomi 나오미|Mei 메이|Anna 안나|Chiaki 지아키|Fumiya 후미야|Jiro 지로|Hanako 하나코|Takeshi 다케시|Matcha 맛차|Emma None|Gemma None|Sarra None|Lisa None|George None|Thomas None|David None|Kerem None|山田 None|ちゃ 자|きょうへい 교헤이|ぎんじ 긴지|だいすけ 다이스케|まつうら 마쓰우라|いのうえ 이노우에|Inoue 이노우에|Matsuura 마쓰우라|かつうら 가쓰우라|こうえい 고에이|Homma None|Honma 혼마|Shimbashi 신바시|ふじい 후지|すずき 스즈키|たかはし 다카하시|さとう 사토|Kentarou 겐타로|ゔぃくとる 비쿠토루|ウィル 위루|シェリー 셰리|ジェーン 젠|チェ 제"""
     bad = 0
     for t in tests.split("|"):
         raw, want = t.rsplit(" ", 1)
