@@ -18,13 +18,31 @@ by a script and is in the studio's "Obang Korean check" sheet.
   printed form (bar and two legs as separate strokes: 3, 4 and 6 strokes); handwriting joins the bar and the left
   leg (2, 3 and 4). Both forms are in use; the app follows the printed one because that is what its font shows.
 - **The first name list** (176 names): the bot found the 20 Spanish spellings added on 02.01.2027 consistent with
-  the loanword rules for Spanish. Eleven older English entries keep the spelling in common use where it differs
-  from the rule form (엠마, 벤자민, 매튜 rather than 에마, 벤저민, 매슈).
+  the loanword rules for Spanish.
+- **The checked lists as of commit c2ef322** (771 names and 73 Spanish readings): the bot read every entry
+  against the rules and found no clear error. It marked about twenty as open to argument; four of those now have
+  the rule form (Isaiah 아이제이어, Denise 더니즈, Renee 러네이, Gabrielle 개브리엘) and the rest are listed below.
+
+## Names that keep the spelling in common use
+
+These are spelled the way Koreans usually write the name, not the way the loanword rule would give. The rule
+form is in brackets. Every other English name on the checked lists is meant to be the rule form.
+
+Emma 엠마 (에마), Anna 안나 (애나), Hannah 한나 (해나), Sarah and Sara 사라 (세라), Daniel 다니엘 (대니얼),
+Samuel 사무엘 (새뮤얼), Joseph 조셉 (조지프), Thomas 토마스 (토머스), Adam 아담 (애덤), Benjamin 벤자민 (벤저민),
+Matthew 매튜 (매슈), Andrew 앤드류 (앤드루), Sebastian 세바스찬 (서배스천), Evelyn 에블린 (에벌린), Liam 리암
+(리엄), Lucas 루카스 (루커스), Jacob 제이콥 (제이컵), Amelia 아멜리아 (어밀리아), Alexander 알렉산더 (앨릭잰더),
+Alex 알렉스 (앨릭스), Elizabeth 엘리자베스 (일리저버스), Natalie 나탈리 (내털리), Susan 수잔 (수전), Leo 레오
+(리오), Gabriel 가브리엘 (게이브리얼), Ivan 이반 (아이번), Maya 마야 (마이어), Eva 에바 (이바), Louis 루이스
+(루이), Naomi 나오미 (네이오미).
+
+The bot also questioned Angelina, Gary, Genesis, Teresa and Theresa, Violet, Tristan, Brooklyn and, in Spanish,
+Brian 브라이안. They are unchanged: for each, the listed spelling and the alternative are both in use.
 
 ## Changed
 
 - 떡볶이 → 만두 in the Menus pack. The letter-by-letter reading gave "tteokboki"; the word is "tteokbokki".
-- **The name lists grew from 176 to 771 names**, in `ObangKit/Sources/ObangKit/NameLists.swift`: 476 more
+- **The checked name lists grew from 176 to 771 names**, in `ObangKit/Sources/ObangKit/NameLists.swift`: 476 more
   English names in their English reading and 119 more Spanish names in their Spanish reading. Reason: the sound
   rules for English got 19 to 22 of 64 sampled names wrong (자손 for Jason, 신 for Sean), so common names must
   not depend on them.
@@ -36,6 +54,45 @@ by a script and is in the studio's "Obang Korean check" sheet.
   Spanish. A test checks that these rules and the Spanish lists agree on every name but four that are not
   spelled the Spanish way.
 
+- **A long list built from how names are said** (02.01.2027): 3,036 more names in
+  `ObangKit/Sources/ObangKit/NameListsBySound.swift`, written by `scripts/names/build_by_sound.py`. The names are
+  given names in the United States (the 1990 census files and the yearly top 1,000 baby names up to 2016). Each is
+  spelled from its pronunciation in the CMU Pronouncing Dictionary by the loanword rules for English; names ending
+  in o are spelled by the Spanish rules. Reason: the bot read the English sound rules' output for 46 names on no
+  list and found 22 wrong and 6 open to argument. Letters alone do not say how an English name is pronounced; a
+  pronunciation does. The list is used last, and only when the app is in English.
+- **67 more names on the checked lists**: the 26 corrected names of that sample, and 41 names the author found
+  wrong while reading the long list (Sasha, Dante, Leila, Angelo, Moses and others). The long list was also
+  searched for spellings that contain a Korean swear word; two were found and respelled (Canyon, Kenyon).
+- **The English sound rules** got five small fixes for the names still left to them: first letters that are not
+  said (Knox, Wren, Rhett), a last e that is not said (Nadine, Blanche), y before a silent e (Clyde, Bryce),
+  ch before r or l (Christa), and th as ㅅ.
+
+## How good the long list is
+
+Measured, not assumed:
+
+- Against the checked English list (the 476 names the bot read): the same spelling for 416 of the 467 names the
+  dictionary has, 89%. The rules were adjusted while looking at this list, so this number flatters them.
+- Against names the rules never saw (the bot's corrected spellings of the 46-name sample): the same spelling for
+  20 of 27. Three of the seven misses are plainly wrong, each because the dictionary's pronunciation is wrong
+  (Maeve, Ezekiel, Imogen); the other four are a rule form against a form in common use.
+- Read by the author, who is not a Korean speaker: about 34 of 440 built names looked wrong, 8%. Those found are
+  now on the checked lists. The rest of the list has not been read name by name.
+- For comparison, the English sound rules: 22 wrong of 46.
+
+Whose names are covered, before and after the long list:
+
+| Group | Checked lists | With the long list | The source stops at |
+|---|---|---|---|
+| Babies born in the United States 1985 to 2008 | 62.1% | 74.4% | 79.7% |
+| Men, 1990 census | 75.0% | 89.7% | 90.1% |
+| Women, 1990 census | 60.2% | 85.1% | 89.9% |
+| Names in the yearly top 1,000, 2009 to 2016 | 713 of 2,386 | 1,659 of 2,386 | |
+
+The first three rows count people, the last counts names. The sources list only the most common names, so the
+last column is the most any list could reach with them.
+
 ## Left as it is, on purpose
 
 - 김, 이, 박, 최 read "gim, i, bak, choe" beside "Kim, Lee, Park, Choi". The reading is the official one; the
@@ -45,10 +102,24 @@ by a script and is in the studio's "Obang Korean check" sheet.
 ## Not covered by this check
 
 - Whether the letter notes and the glosses (가 "go!", 키 "key", 얘기 "chat") sound natural.
-- The 595 names added on 02.01.2027 were written from the author's knowledge of the rules, not copied from a
-  published list. The bot's check of the full file is pending.
-- English names that are on no list are still spelled by the English sound rules, which are often wrong.
-  `testPrintsRuleSpellingsForReview` prints a sample in both languages into the CI log
+- The names on the checked lists were written from the author's knowledge of the rules, not copied from a
+  published list.
+- The long list is not checked name by name, and about one spelling in twelve is expected to be wrong. Names
+  from other languages are the weak spot: the dictionary gives them an American reading (Anita 어니타, Katrina
+  커트리나), and Japanese names ending in ko are left out.
+- A reader of Spanish does not get the long list. A name on no checked list is spelled by the Spanish sound
+  rules there, also when the name is English.
+- English names on no list at all are still spelled by the English sound rules, which are often wrong.
+  `testPrintsRuleSpellingsForReview` prints a sample of such names in both languages into the CI log
   (`REVIEW-NAME-EN`, `REVIEW-NAME-ES`).
-- Which names are common: the lists were compiled from memory, not from a ranking.
+- About one baby in five born 1985 to 2008 has a name outside the yearly top 1,000, and the lists cannot reach
+  those names from these sources.
 - The voice. It is the iPhone's Korean text-to-speech.
+
+## Sources of the long list
+
+- Pronunciations: the CMU Pronouncing Dictionary (Carnegie Mellon University, BSD-style licence), through the
+  `cmudict` Python package. The dictionary is not in this repository; only the Korean spellings built from it are.
+- Names: the 1990 census first-name files of the United States Census Bureau (through the `names` Python
+  package) and the Social Security Administration's yearly baby-name rankings (as collected in
+  github.com/hadley/data-baby-names and github.com/aruljohn/popular-baby-names).

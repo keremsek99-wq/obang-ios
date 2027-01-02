@@ -5,9 +5,11 @@ import Foundation
 ///
 /// How a spelling is chosen:
 /// - English names follow the Korean loanword rules for English (조너선, 브랜던, 레이철), checked by the studio's
-///   bot against the National Institute of Korean Language's rules. The names in `usual` that were on the list
-///   before 02.01.2027 keep the spelling in common use where the two differ (엠마, 벤자민, 매튜).
+///   bot against the National Institute of Korean Language's rules. Some names keep the spelling in common use
+///   where the two differ (엠마, 벤자민, 매튜); AppStore/korean-check.md names each of them.
 /// - Spanish names follow the loanword rules for Spanish.
+/// - `bySound`, in NameListsBySound.swift, is built by a script from how each name is said and is not checked
+///   name by name. It is used last, and only in English.
 /// No native Korean speaker has reviewed these lists. See AppStore/korean-check.md.
 public enum NameLists {
     /// The first list: common English and Spanish names, each in the reading of the language it comes from.
@@ -43,7 +45,7 @@ public enum NameLists {
     donald=도널드 douglas=더글러스 drew=드루 dustin=더스틴 dylan=딜런 edward=에드워드 edwin=에드윈 eli=일라이 elijah=일라이저
     elliot=엘리엇 evan=에번 felix=필릭스 frank=프랭크 fred=프레드 gary=게리 gavin=개빈 gerald=제럴드 glenn=글렌 gordon=고든
     graham=그레이엄 grant=그랜트 greg=그레그 gregory=그레고리 harold=해럴드 hayden=헤이든 howard=하워드 hunter=헌터 ian=이언
-    isaac=아이작 isaiah=아이제이아 jared=재러드 jason=제이슨 jay=제이 jeff=제프 jeffrey=제프리 jeremy=제러미 jerry=제리 jesse=제시
+    isaac=아이작 isaiah=아이제이어 jared=재러드 jason=제이슨 jay=제이 jeff=제프 jeffrey=제프리 jeremy=제러미 jerry=제리 jesse=제시
     jim=짐 jimmy=지미 joe=조 joel=조엘 johnny=조니 jonathan=조너선 jordan=조던 josh=조시 julian=줄리언 keith=키스
     kenneth=케네스 ken=켄 kurt=커트 kyle=카일 lance=랜스 larry=래리 lawrence=로런스 lee=리 leon=리언 levi=리바이 louis=루이스
     malcolm=맬컴 marcus=마커스 marshall=마셜 marvin=마빈 mitchell=미첼 morgan=모건 nathan=네이선 nathaniel=너새니얼 neil=닐
@@ -67,9 +69,9 @@ public enum NameLists {
     carolyn=캐럴린 carrie=캐리 cassandra=커샌드라 catherine=캐서린 katherine=캐서린 kathryn=캐서린 cathy=캐시 kathy=캐시
     charlene=샬린 chelsea=첼시 cheryl=셰릴 christina=크리스티나 cristina=크리스티나 christine=크리스틴 cindy=신디 claire=클레어
     claudia=클로디아 courtney=코트니 crystal=크리스털 cynthia=신시아 daisy=데이지 dana=데이나 danielle=대니엘 dawn=돈
-    deborah=데버라 debbie=데비 delilah=딜라일라 denise=드니즈 diana=다이애나 diane=다이앤 donna=도나 doris=도리스 dorothy=도러시
+    deborah=데버라 debbie=데비 delilah=딜라일라 denise=더니즈 diana=다이애나 diane=다이앤 donna=도나 doris=도리스 dorothy=도러시
     eleanor=엘리너 elaine=일레인 eliza=일라이자 ellen=엘런 ellie=엘리 eloise=엘로이즈 elsie=엘시 erica=에리카 erika=에리카 erin=에린
-    esther=에스터 eva=에바 eve=이브 faith=페이스 fiona=피오나 florence=플로렌스 frances=프랜시스 gabrielle=가브리엘 gail=게일
+    esther=에스터 eva=에바 eve=이브 faith=페이스 fiona=피오나 florence=플로렌스 frances=프랜시스 gabrielle=개브리엘 gail=게일
     gemma=제마 genesis=제네시스 georgia=조지아 gianna=지아나 gina=지나 gloria=글로리아 gwen=그웬 hailey=헤일리 haley=헤일리
     hazel=헤이즐 heather=헤더 heidi=하이디 holly=홀리 hope=호프 irene=아이린 iris=아이리스 isla=아일라 ivy=아이비 jackie=재키
     jacqueline=재클린 jade=제이드 jamie=제이미 janet=재닛 janice=재니스 jasmine=재즈민 jean=진 jenna=제나 jill=질 joan=조앤
@@ -81,13 +83,20 @@ public enum NameLists {
     megan=메건 melanie=멜러니 melissa=멀리사 meredith=메러디스 michelle=미셸 mila=밀라 mildred=밀드러드 miranda=미랜다
     monica=모니카 naomi=나오미 natasha=나타샤 nicole=니콜 nora=노라 norah=노라 paige=페이지 pamela=패멀라 patricia=퍼트리샤
     paisley=페이즐리 penelope=퍼넬러피 peggy=페기 phoebe=피비 piper=파이퍼 priscilla=프리실라 quinn=퀸 rachel=레이철 reagan=레이건
-    rebecca=리베카 regina=리지나 renee=르네 rhonda=론다 rita=리타 roberta=로버타 rosemary=로즈메리 roxanne=록샌 ruth=루스
+    rebecca=리베카 regina=리지나 renee=러네이 rhonda=론다 rita=리타 roberta=로버타 rosemary=로즈메리 roxanne=록샌 ruth=루스
     sabrina=서브리나 sadie=세이디 sally=샐리 samantha=서맨사 sandra=샌드라 sandy=샌디 savannah=서배너 scarlett=스칼릿
     serena=서리나 shannon=섀넌 sharon=섀런 sheila=실라 shelby=셸비 shirley=셜리 sienna=시에나 sierra=시에라 skylar=스카일러
     sonia=소니아 stacy=스테이시 stacey=스테이시 stella=스텔라 stephanie=스테파니 summer=서머 sydney=시드니 sylvia=실비아
     tabitha=태비사 tamara=태머라 tammy=태미 tara=타라 taylor=테일러 teresa=테리사 theresa=테리사 tiffany=티퍼니 tina=티나
     tracy=트레이시 trinity=트리니티 valerie=밸러리 vanessa=버네사 vera=베라 violet=바이올렛 virginia=버지니아 vivian=비비언
     wendy=웬디 whitney=휘트니 willow=윌로 yvonne=이본 zoey=조이
+    adeline=애들린 ainsley=에인즐리 alena=알레나 ally=앨리 andreas=안드레아스 angelo=안젤로 anibal=아니발 beau=보 berna=버나 briar=브라이어
+    callum=캘럼 caridad=카리다드 clyde=클라이드 dante=단테 daphne=대프니 darren=대런 deandrea=디앤드리아 deja=데자 desiree=데지레
+    desmond=데스먼드 earline=얼린 edith=이디스 elyse=엘리스 emmett=에밋 ezekiel=이지키얼 francesco=프란체스코 gideon=기디언 gus=거스 hassan=하산
+    hattie=해티 imogen=이모진 jerome=제롬 karim=카림 knox=녹스 lachlan=래클런 lana=라나 leila=레일라 leilani=레일라니 leland=릴런드
+    leontine=레온틴 lowell=로웰 lynna=리나 mabel=메이블 maeve=메이브 marcie=마시 matthias=마티아스 micheal=마이클 milo=마일로 mohammed=모하메드
+    moses=모지스 nadine=너딘 odette=오데트 ophelia=오필리아 pasquale=파스콸레 rhett=렛 santana=산타나 sasha=사샤 soledad=솔레다드 thea=시아
+    therese=터리스 thomasine=토머신 veda=베다 vincenzo=빈첸초 yasmine=야스민 zara=자라 canyon=캐니언 kenyon=케니언
     """
 
     /// More Spanish names, in their Spanish reading. Used in both languages.

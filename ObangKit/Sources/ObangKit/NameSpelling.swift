@@ -1,8 +1,8 @@
 import Foundation
 
-/// A name in Hangul for the seal. Common names come from a list of their usual Korean spellings;
-/// any other name is spelled by sound, letter group by letter group. The result is the closest
-/// plain spelling, not an official one, and the seal screen says so.
+/// A name in Hangul for the seal. Common names come from lists: first the lists checked by hand, then, in
+/// English, a longer list built from how each name is said. Any other name is spelled by sound, letter group
+/// by letter group. The result is the closest plain spelling, not an official one, and the seal screen says so.
 public enum NameSpelling {
     public static let maxLetters = 14
     public static let maxBlocks = 6
@@ -18,6 +18,8 @@ public enum NameSpelling {
         guard !key.isEmpty else { return nil }
         if spanish, let usual = knownSpanish[key] { return usual }
         if let usual = known[key] { return usual }
+        // The long list is built from how a name is said in English, so it is not for a reader of Spanish.
+        if !spanish, let sounded = knownBySound[key] { return sounded }
         let spelled = spanish ? transliterateSpanish(key) : transliterate(key)
         return spelled.isEmpty ? nil : spelled
     }
@@ -44,6 +46,12 @@ public enum NameSpelling {
     private static let knownSpanish: [String: String] = {
         var map: [String: String] = [:]
         for pair in pairs(NameLists.spanishReadings) { map[pair.key] = pair.hangul }
+        return map
+    }()
+
+    private static let knownBySound: [String: String] = {
+        var map: [String: String] = [:]
+        for pair in pairs(NameLists.bySound) { map[pair.key] = pair.hangul }
         return map
     }()
 
@@ -113,15 +121,23 @@ public enum NameSpelling {
     static func transliterate(_ key: String) -> String {
         var s = Array(key)
 
-        // A silent e at the end of a one-syllable name lengthens its vowel: Nate, Mike, Luke.
+        // A first letter that is written but not said: Knox, Wren, Rhett.
+        for (written, said) in [("kn", "n"), ("wr", "r"), ("rh", "r"), ("gn", "n")] where key.hasPrefix(written) {
+            s = Array(said) + Array(key.dropFirst(written.count))
+        }
+
+        // A silent e at the end of a one-syllable name lengthens its vowel: Nate, Mike, Luke, Clyde.
         if s.count >= 3, s.count <= 5, s[s.count - 1] == "e",
-           !isVowelLetter(s[s.count - 2]), "aiou".contains(s[s.count - 3]),
+           !isVowelLetter(s[s.count - 2]), "aiouy".contains(s[s.count - 3]),
            s.dropLast(3).allSatisfy({ !isVowelLetter($0) }) {
             let vowel = s[s.count - 3]
-            let closing = s[s.count - 2]
+            var closing = s[s.count - 2]
+            // Before the silent e, c and g are soft: Bryce, Page.
+            if closing == "c" { closing = "s" }
+            if closing == "g" { closing = "j" }
             var sound: [Character] = [plainVowel(vowel)]
             if vowel == "a" { sound = ["ㅔ", "ㅣ"] }
-            if vowel == "i" { sound = ["ㅏ", "ㅣ"] }
+            if vowel == "i" || vowel == "y" { sound = ["ㅏ", "ㅣ"] }
             s = Array(s.dropLast(3)) + sound + [closing]
         }
 
@@ -150,6 +166,19 @@ public enum NameSpelling {
                 addVowels([c], long: true)
                 i += 1
                 continue
+            }
+
+            // A last e after a consonant is not said in most English names: Nadine, Blanche, Nicole.
+            // After a consonant and r it is (Andre), and after dn or hn (Ariadne, Daphne).
+            if c == "e", i == s.count - 1, i >= 2, !isVowelLetter(s[i - 1]), s[i - 1] != "y",
+               units.contains(where: { $0.isVowel }) {
+                let before = s[i - 2]
+                let saidAfterR = s[i - 1] == "r" && !isVowelLetter(before) && before != "r" && before != "y"
+                let saidAfterN = s[i - 1] == "n" && (before == "d" || before == "h")
+                if !saidAfterR && !saidAfterN {
+                    i += 1
+                    continue
+                }
             }
 
             if "aeiou".contains(c) {
@@ -199,7 +228,12 @@ public enum NameSpelling {
                 if isVowelLetter(peek(1)) || peek(1) == "y" { units.append(Unit(jamo: "ㄹ")) }
             case "c":
                 if peek(1) == "h" {
-                    units.append(Unit(jamo: "ㅊ", alone: "ㅣ"))
+                    // ch before r or l is a k: Christa, Chloe.
+                    if peek(2) == "r" || peek(2) == "l" {
+                        units.append(Unit(jamo: "ㅋ"))
+                    } else {
+                        units.append(Unit(jamo: "ㅊ", alone: "ㅣ"))
+                    }
                     i += 1
                 } else if peek(1) == "k" {
                     units.append(Unit(jamo: "ㅋ", weakClose: "ㄱ"))
@@ -226,7 +260,8 @@ public enum NameSpelling {
                 }
             case "t":
                 if peek(1) == "h" {
-                    units.append(Unit(jamo: units.isEmpty ? "ㅌ" : "ㅅ"))
+                    // th is ㅅ by the loanword rules (Thad, Thea). Thomas and Theresa are on the lists.
+                    units.append(Unit(jamo: "ㅅ"))
                     i += 1
                 } else {
                     units.append(Unit(jamo: "ㅌ", weakClose: "ㅅ"))
